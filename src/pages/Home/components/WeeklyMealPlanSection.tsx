@@ -1,5 +1,6 @@
 import React from "react";
 import { Link } from "react-router";
+import { useCart } from "../../../context/CartContext";
 import type { MealPlanItem } from "../../../types/home";
 
 interface WeeklyMealPlanSectionProps {
@@ -17,6 +18,13 @@ export default function WeeklyMealPlanSection({
   onReplaceMeal,
   onGeneratePlan,
 }: WeeklyMealPlanSectionProps): React.ReactElement {
+  const { addMultipleItems } = useCart();
+
+  const handleAddWeeklyMealsToCart = () => {
+    const itemsToAdd = mealPlan.map((m) => `${m.title} 주재료 (1팩)`);
+    addMultipleItems(itemsToAdd, "이번 주 7일 식단");
+  };
+
   return (
     <section className="meal-plan-section">
       <div className="meal-plan-container">
@@ -27,18 +35,34 @@ export default function WeeklyMealPlanSection({
             <p className="sub-desc">식단에 담긴 재료는 장보기 목록으로 바로 연결돼요.</p>
           </div>
           
-          <button 
-            type="button"
-            className="ai-plan-btn" 
-            onClick={onGeneratePlan} 
-            disabled={isGeneratingPlan}
-          >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
-              <path d="m10 9 5 3-5 3z"/>
-            </svg>
-            {isGeneratingPlan ? "식단 구성 중..." : "AI로 일주일 식단 만들기"}
-          </button>
+          <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+            <button
+              type="button"
+              className="ai-plan-btn"
+              onClick={handleAddWeeklyMealsToCart}
+              style={{
+                backgroundColor: "#fff",
+                color: "var(--brand-brown, #40291f)",
+                borderColor: "#ebdcd5",
+              }}
+              title="7일 식단 재료를 장보기에 일괄 담기"
+            >
+              🛒 식단 재료 장보기에 담기
+            </button>
+
+            <button 
+              type="button"
+              className="ai-plan-btn" 
+              onClick={onGeneratePlan} 
+              disabled={isGeneratingPlan}
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+                <path d="m10 9 5 3-5 3z"/>
+              </svg>
+              {isGeneratingPlan ? "식단 구성 중..." : "AI로 일주일 식단 만들기"}
+            </button>
+          </div>
         </header>
 
         {/* 식단 카드 그리드 영역 */}

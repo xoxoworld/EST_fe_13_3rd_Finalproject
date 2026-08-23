@@ -5,6 +5,7 @@ import { Layout } from '../../components';
 import { Pencil, MessageCircle, Search, ChevronDown, Eye, Heart, X, Camera, Trash2, UtensilsCrossed, Users, UserPlus, CheckCircle, AlertCircle } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useNotification } from '../../context/NotificationContext';
+import { useCart } from '../../context/CartContext';
 import SEO from "../../components/SEO";
 import CookingBadgesSection from './components/CookingBadgesSection';
 import styles from './MyPage.module.css';
@@ -79,6 +80,7 @@ export default function MyPage() {
   const { user, authLoading } = useAuth();
   const navigate = useNavigate();
   const { showNotification } = useNotification();
+  const { cartItems, totalCount, completedCount, toggleItemChecked, removeItem, moveToFridge } = useCart();
 
   useEffect(() => {
     if (!authLoading && !user) {
@@ -787,9 +789,143 @@ export default function MyPage() {
         )}
 
         {activeTab === '장보기 목록' && (
-          <div style={{ padding: '6rem 0', textAlign: 'center', color: 'var(--brand-gray)' }}>
-            <p className="text-lg">장보기 목록이 비어있습니다.</p>
-            <button className={`text-button ${styles['btn-new-recipe']}`} style={{ marginTop: '1rem' }}>+ 품목 추가</button>
+          <div>
+            {totalCount === 0 ? (
+              <div style={{ padding: '5rem 0', textAlign: 'center', color: 'var(--brand-gray)' }}>
+                <div style={{ fontSize: '40px', marginBottom: '12px' }}>🛒</div>
+                <p className="text-lg" style={{ fontWeight: 600, color: 'var(--brand-brown)' }}>
+                  장보기 목록이 비어있습니다.
+                </p>
+                <p className="text-m" style={{ marginTop: '4px', marginBottom: '1.5rem' }}>
+                  레시피나 AI 추천 메뉴에서 필요한 재료를 담아보세요.
+                </p>
+                <button
+                  className={`text-button ${styles['btn-new-recipe']}`}
+                  onClick={() => navigate('/cart')}
+                >
+                  장보기 페이지로 이동
+                </button>
+              </div>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                {/* 상단 요약 바 */}
+                <div style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  backgroundColor: '#faf5ee',
+                  padding: '16px 20px',
+                  borderRadius: '16px',
+                  border: '1px solid #ebdcd5',
+                  flexWrap: 'wrap',
+                  gap: '12px'
+                }}>
+                  <div>
+                    <strong style={{ color: '#40291f', fontSize: '16px' }}>
+                      🛒 장보기 목록 ({completedCount} / {totalCount}개 완료)
+                    </strong>
+                    <span style={{ fontSize: '13px', color: '#888', marginLeft: '8px' }}>
+                      마트에서 바로 체크해보세요!
+                    </span>
+                  </div>
+                  <div style={{ display: 'flex', gap: '8px' }}>
+                    {completedCount > 0 && (
+                      <button
+                        type="button"
+                        onClick={moveToFridge}
+                        style={{
+                          backgroundColor: 'var(--brand-primary, #f26b3a)',
+                          color: '#fff',
+                          border: 'none',
+                          padding: '6px 14px',
+                          borderRadius: '999px',
+                          fontSize: '13px',
+                          fontWeight: 600,
+                          cursor: 'pointer',
+                        }}
+                      >
+                        ❄️ 완료 재료 냉장고로 넣기
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => navigate('/cart')}
+                      style={{
+                        backgroundColor: '#fff',
+                        color: 'var(--brand-brown)',
+                        border: '1px solid #ebdcd5',
+                        padding: '6px 14px',
+                        borderRadius: '999px',
+                        fontSize: '13px',
+                        fontWeight: 600,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      전체 관리 & 쇼핑몰 검색 ➔
+                    </button>
+                  </div>
+                </div>
+
+                {/* 재료 리스트 */}
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '12px' }}>
+                  {cartItems.map((item) => (
+                    <div
+                      key={item.id}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        backgroundColor: item.checked ? '#f9f9f9' : '#fff',
+                        border: '1px solid #eee',
+                        borderRadius: '12px',
+                        padding: '12px 16px',
+                        opacity: item.checked ? 0.6 : 1,
+                      }}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                        <input
+                          type="checkbox"
+                          checked={item.checked}
+                          onChange={() => toggleItemChecked(item.id)}
+                          style={{ width: '18px', height: '18px', accentColor: '#f26b3a', cursor: 'pointer' }}
+                        />
+                        <div>
+                          <span style={{
+                            fontSize: '15px',
+                            fontWeight: 600,
+                            color: '#333',
+                            textDecoration: item.checked ? 'line-through' : 'none'
+                          }}>
+                            {item.name}
+                          </span>
+                          {item.amount && (
+                            <span style={{
+                              fontSize: '12px',
+                              backgroundColor: '#fff0eb',
+                              color: '#f26b3a',
+                              padding: '2px 6px',
+                              borderRadius: '4px',
+                              marginLeft: '6px'
+                            }}>
+                              {item.amount}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => removeItem(item.id)}
+                        style={{ background: 'none', border: 'none', color: '#bbb', cursor: 'pointer', padding: '4px' }}
+                        title="삭제"
+                      >
+                        <Trash2 size={16} />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         )}
       </div>

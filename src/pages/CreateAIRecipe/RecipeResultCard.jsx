@@ -1,10 +1,18 @@
 import React from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import { useCart } from '../../context/CartContext';
 import styles from './RecipeResultCard.module.css';
 
 export default function RecipeResultCard({ result, children }) {
+  const { addMultipleItems } = useCart();
   if (!result) return null;
+
+  const handleAddShoppingListToCart = () => {
+    if (result.raw?.shopping_list) {
+      addMultipleItems(result.raw.shopping_list, result.raw?.recipe_name || 'AI 맞춤 레시피');
+    }
+  };
 
   return (
     <div className={styles.resultView}>
@@ -38,9 +46,27 @@ export default function RecipeResultCard({ result, children }) {
             borderRadius: '16px',
             border: '1px solid #ebdcd5'
           }}>
-            <h4 style={{ margin: '0 0 12px 0', fontSize: '15px', color: '#40291f', display: 'flex', alignItems: 'center', gap: '6px' }}>
-              🛒 부족한 재료 원클릭 장보기
-            </h4>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px', flexWrap: 'wrap', gap: '8px' }}>
+              <h4 style={{ margin: 0, fontSize: '15px', color: '#40291f', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                🛒 부족한 재료 원클릭 장보기
+              </h4>
+              <button
+                type="button"
+                onClick={handleAddShoppingListToCart}
+                style={{
+                  backgroundColor: '#fff',
+                  border: '1px solid #ebdcd5',
+                  padding: '4px 10px',
+                  borderRadius: '999px',
+                  fontSize: '12px',
+                  fontWeight: 600,
+                  color: 'var(--brand-primary, #f26b3a)',
+                  cursor: 'pointer',
+                }}
+              >
+                + 장바구니에 모두 담기
+              </button>
+            </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
               {result.raw.shopping_list.map((item, idx) => {
                 const cleanName = item.replace(/[☑️•\-\d+개|g|ml|약간()]/g, '').trim() || item;
