@@ -4,6 +4,7 @@ import { BrowserRouter } from "react-router";
 
 import { AuthProvider } from "./context/AuthContext.jsx";
 import { NotificationProvider } from "./context/NotificationContext.jsx";
+import { CartProvider } from "./context/CartContext.jsx";
 
 import "./index.css";
 import App from "./App.jsx";
@@ -19,7 +20,9 @@ createRoot(rootElement).render(
     <BrowserRouter>
       <NotificationProvider>
         <AuthProvider>
-          <App />
+          <CartProvider>
+            <App />
+          </CartProvider>
         </AuthProvider>
       </NotificationProvider>
     </BrowserRouter>

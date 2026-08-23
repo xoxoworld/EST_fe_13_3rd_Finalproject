@@ -3,9 +3,11 @@ import {
   ShoppingCartOutlined,
   PlayArrow,
 } from "@mui/icons-material";
+import { useCart } from "../../../context/CartContext";
 import styles from "./RecipeIngredients.module.css";
 
 export default function RecipeIngredients({ recipe, onStartCookingMode }) {
+  const { addMultipleItems } = useCart();
   const rawIngredients = Array.isArray(recipe?.ingredients) ? recipe.ingredients : [];
   const [checkedMap, setCheckedMap] = useState({});
 
@@ -20,6 +22,14 @@ export default function RecipeIngredients({ recipe, onStartCookingMode }) {
   const cleanIngredientName = (item) => {
     if (typeof item === "string") return item.split("(")[0].trim();
     return (item.name || "").split("(")[0].trim();
+  };
+
+  // 미체크(부족한) 재료 또는 전체 재료 장바구니 일괄 담기
+  const handleAddAllToCart = () => {
+    // 체크되지 않은 재료가 있다면 부족한 재료만 담고, 없으면 전체 담기
+    const unchecked = rawIngredients.filter((_, idx) => !checkedMap[idx]);
+    const itemsToAdd = unchecked.length > 0 ? unchecked : rawIngredients;
+    addMultipleItems(itemsToAdd, recipe.title);
   };
 
   // 추정 영양 정보 계산 (재료 개수 및 카테고리에 기반한 스마트 추정치)
@@ -38,15 +48,32 @@ export default function RecipeIngredients({ recipe, onStartCookingMode }) {
           </span>
         </div>
 
-        {onStartCookingMode && (
+        <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
           <button
             type="button"
             className={styles.smartCookingCta}
-            onClick={onStartCookingMode}
+            onClick={handleAddAllToCart}
+            style={{
+              background: "#fff",
+              color: "var(--brand-brown, #40291f)",
+              border: "1px solid #ebdcd5",
+              boxShadow: "none",
+            }}
+            title="부족한 재료를 장바구니에 담기"
           >
-            <PlayArrow /> 스마트 조리 모드 시작하기
+            <ShoppingCartOutlined style={{ fontSize: "18px" }} /> 장바구니에 담기
           </button>
-        )}
+
+          {onStartCookingMode && (
+            <button
+              type="button"
+              className={styles.smartCookingCta}
+              onClick={onStartCookingMode}
+            >
+              <PlayArrow /> 스마트 조리 모드 시작하기
+            </button>
+          )}
+        </div>
       </div>
 
       {/* 영양 성분 대시보드 */}

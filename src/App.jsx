@@ -14,6 +14,7 @@ const MyPage = lazy(() => import("./pages/MyPage/MyPage"));
 const RecipeList = lazy(() => import("./pages/RecipeList/RecipeList"));
 const RecipeDetail = lazy(() => import("./pages/RecipeDetail/RecipeDetail"));
 const Community = lazy(() => import("./pages/Community/Community"));
+const Cart = lazy(() => import("./pages/Cart/Cart"));
 const Login = lazy(() => import("./pages/Auth/Login"));
 const SignUp = lazy(() => import("./pages/Auth/SignUp"));
 const UpdatePassword = lazy(() => import("./pages/Auth/UpdatePassword"));
@@ -53,6 +54,7 @@ export default function App() {
           <Route path="/mypage" element={<MyPage />} />
           <Route path="/recipes" element={<RecipeList />} />
           <Route path="/recipes/:id" element={<RecipeDetail />} />
+          <Route path="/cart" element={<Cart />} />
           <Route path="/community" element={<Community />} />
           <Route path="/update-password" element={<UpdatePassword />} />
 

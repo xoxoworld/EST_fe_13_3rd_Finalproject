@@ -1,9 +1,12 @@
 import React from "react";
 import { NavLink } from "react-router";
-import { Home, Search, Sparkles, MessageSquare, User } from "lucide-react";
+import { Home, Search, Sparkles, ShoppingCart, MessageSquare, User } from "lucide-react";
+import { useCart } from "../context/CartContext";
 import "./BottomNav.css";
 
 export default function BottomNav(): React.ReactElement {
+  const { totalCount } = useCart();
+
   return (
     <nav className="bottom-nav" aria-label="모바일 하단 네비게이션">
       <NavLink 
@@ -27,6 +30,32 @@ export default function BottomNav(): React.ReactElement {
       >
         <Sparkles aria-hidden="true" />
         <span>AI 레시피</span>
+      </NavLink>
+      <NavLink 
+        to="/cart" 
+        className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}
+        style={{ position: "relative" }}
+      >
+        <ShoppingCart aria-hidden="true" />
+        {totalCount > 0 && (
+          <span
+            style={{
+              position: "absolute",
+              top: "2px",
+              right: "calc(50% - 16px)",
+              backgroundColor: "var(--brand-primary, #f26b3a)",
+              color: "#fff",
+              fontSize: "10px",
+              fontWeight: 700,
+              padding: "1px 5px",
+              borderRadius: "999px",
+              lineHeight: 1.2,
+            }}
+          >
+            {totalCount}
+          </span>
+        )}
+        <span>장보기</span>
       </NavLink>
       <NavLink 
         to="/community" 

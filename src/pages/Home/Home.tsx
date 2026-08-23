@@ -271,7 +271,23 @@ export default function Home(): React.ReactElement {
   const [likedReviews, setLikedReviews] = useState<(number | string)[]>([]);
 
   // AI 냉장고 털기 섹션 상태
-  const [tags, setTags] = useState<string[]>(["계란", "양파", "대파", "김치", "두부", "닭가슴살"]);
+  const [tags, setTags] = useState<string[]>(() => {
+    try {
+      const saved = localStorage.getItem("recipe_fridge_tags");
+      return saved ? JSON.parse(saved) : ["계란", "양파", "대파", "김치", "두부", "닭가슴살"];
+    } catch {
+      return ["계란", "양파", "대파", "김치", "두부", "닭가슴살"];
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem("recipe_fridge_tags", JSON.stringify(tags));
+    } catch (err) {
+      console.warn("Save fridge tags error:", err);
+    }
+  }, [tags]);
+
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [recommendation, setRecommendation] = useState<MatchRecipe>({
     title: "두부 닭가슴살 김치 볶음밥",
