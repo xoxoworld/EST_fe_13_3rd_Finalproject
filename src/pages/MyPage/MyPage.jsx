@@ -6,6 +6,7 @@ import { Pencil, MessageCircle, Search, ChevronDown, Eye, Heart, X, Camera, Tras
 import { useAuth } from '../../context/AuthContext';
 import { useNotification } from '../../context/NotificationContext';
 import SEO from "../../components/SEO";
+import CookingBadgesSection from './components/CookingBadgesSection';
 import styles from './MyPage.module.css';
 
 function TabButton({ tab, activeTab, onClick }) {
@@ -581,6 +582,12 @@ export default function MyPage() {
             </div>
           </div>
         </div>
+
+        {/* 🏅 요리 활동 뱃지 섹션 */}
+        <CookingBadgesSection
+          recipes={recipeData}
+          totalLikes={recipeData.reduce((sum, recipe) => sum + (parseInt(recipe.likes) || 0), 0)}
+        />
 
         {/* 메뉴 이동 탭 */}
         <div className={styles['tabs-container']}>

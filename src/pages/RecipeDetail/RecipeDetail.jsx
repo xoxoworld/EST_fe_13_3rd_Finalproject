@@ -4,6 +4,7 @@
  * - 상단 정보, AI 요약, 조리 과정, 후기, 연관 레시피 컴포넌트를 조합
  * - 실제 데이터 처리 로직은 RecipeDetail 전용 custom hook에 위임
  */
+import { useState } from "react";
 import { useNavigate, useParams } from "react-router";
 
 import Layout from "../../components/Layout";
@@ -15,6 +16,8 @@ import styles from "./RecipeDetail.module.css";
 
 import RecipeAiSummary from "./components/RecipeAiSummary";
 import RecipeOverview from "./components/RecipeOverview";
+import RecipeIngredients from "./components/RecipeIngredients";
+import SmartCookingModal from "./components/SmartCookingModal";
 import RecipeReviews from "./components/RecipeReviews";
 import RecipeSteps from "./components/RecipeSteps";
 import RelatedRecipes from "./components/RelatedRecipes";
@@ -174,6 +177,8 @@ export default function RecipeDetail() {
 
   const { showNotification } = useNotification();
 
+  const [isCookingModalOpen, setIsCookingModalOpen] = useState(false);
+
   const {
     recipe,
     setRecipe,
@@ -314,6 +319,12 @@ export default function RecipeDetail() {
         onShare={reactions.handleShare}
       />
 
+      {/* 필요한 재료 목록 & 원클릭 장보기 & 스마트 조리 시작 */}
+      <RecipeIngredients
+        recipe={recipe}
+        onStartCookingMode={() => setIsCookingModalOpen(true)}
+      />
+
       <RecipeAiSummary
         recipe={recipe}
         aiStepSummaries={aiStepSummaries}
@@ -345,6 +356,13 @@ export default function RecipeDetail() {
         loadingIds={reactions.relatedLikeLoadingIds}
         onRecipeClick={recipeId => navigate(`/recipes/${recipeId}`)}
         onLikeToggle={reactions.handleRelatedLikeToggle}
+      />
+
+      {/* 🍳 스마트 조리 모드 모달 (화면 꺼짐 방지 + TTS 음성 가이드 + 단계별 타이머) */}
+      <SmartCookingModal
+        open={isCookingModalOpen}
+        onClose={() => setIsCookingModalOpen(false)}
+        recipe={recipe}
       />
     </Layout>
   );

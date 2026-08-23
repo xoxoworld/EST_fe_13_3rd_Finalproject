@@ -121,6 +121,100 @@ Deno.serve(async (req) => {
       });
     }
 
+    // -------------------------------------------------------------
+    // Action 3: OpenAI Vision API 기반 식재료 자동 인식
+    // -------------------------------------------------------------
+    if (action === 'recognize-ingredients') {
+      const openAiKey = Deno.env.get('OPENAI_API_KEY')?.trim();
+      const { imageBase64 } = body;
+
+      if (!openAiKey) {
+        return new Response(JSON.stringify({ error: 'OPENAI_API_KEY가 설정되지 않았습니다.' }), {
+          status: 400,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
+
+      if (!imageBase64) {
+        return new Response(JSON.stringify({ error: '이미지 데이터가 전달되지 않았습니다.' }), {
+          status: 400,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
+
+      const imageUrl = imageBase64.startsWith('data:') ? imageBase64 : `data:image/jpeg;base64,${imageBase64}`;
+
+      const res = await fetch('https://api.openai.com/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${openAiKey}`,
+        },
+        body: JSON.stringify({
+          model: 'gpt-4o-mini',
+          messages: [
+            {
+              role: 'system',
+              content: 'You are a culinary vision assistant. Extract all visible food ingredients and raw items from the image. Return ONLY a valid JSON array of strings in Korean (e.g. ["양파", "계란", "두부", "대파"]). Do not include markdown formatting, backticks, or any explanation.'
+            },
+            {
+              role: 'user',
+              content: [
+                {
+                  type: 'text',
+                  text: '이 냉장고 또는 음식 재료 사진에서 인식할 수 있는 모든 식재료를 순수 JSON 배열로 추출해줘.',
+                },
+                {
+                  type: 'image_url',
+                  image_url: {
+                    url: imageUrl,
+                  },
+                },
+              ],
+            },
+          ],
+          temperature: 0.2,
+          max_tokens: 300,
+        }),
+      });
+
+      const responseData = await res.json().catch(() => ({}));
+
+      if (!res.ok) {
+        console.error('[OpenAI Vision API Error]:', res.status, responseData);
+        return new Response(
+          JSON.stringify({
+            error: `OpenAI Vision API 요청 실패 (Status: ${res.status})`,
+            details: responseData,
+          }),
+          { status: res.status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+        );
+      }
+
+      let content = responseData?.choices?.[0]?.message?.content || '[]';
+      content = content.replace(/```json/gi, '').replace(/```/g, '').trim();
+
+      let ingredients: string[] = [];
+      try {
+        const parsed = JSON.parse(content);
+        if (Array.isArray(parsed)) {
+          ingredients = parsed.map((item: any) => String(item).trim()).filter(Boolean);
+        }
+      } catch (parseErr) {
+        console.warn('[Vision Parse Warning] JSON parse failed, extracting words:', parseErr);
+        ingredients = content
+          .replace(/[\[\]"]/g, '')
+          .split(',')
+          .map((s: string) => s.trim())
+          .filter(Boolean);
+      }
+
+      return new Response(JSON.stringify({ ingredients }), {
+        status: 200,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
     return new Response(JSON.stringify({ error: '유효한 action을 지정해주세요.' }), {
       status: 400,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },

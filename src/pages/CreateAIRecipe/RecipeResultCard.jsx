@@ -29,6 +29,76 @@ export default function RecipeResultCard({ result, children }) {
           <ReactMarkdown remarkPlugins={[remarkGfm]}>{result.markdown}</ReactMarkdown>
         </div>
 
+        {/* 🛒 부족한 재료 원클릭 장보기 섹션 */}
+        {result.raw?.shopping_list && result.raw.shopping_list.length > 0 && (
+          <div style={{
+            marginTop: '20px',
+            padding: '16px 20px',
+            backgroundColor: '#faf5ee',
+            borderRadius: '16px',
+            border: '1px solid #ebdcd5'
+          }}>
+            <h4 style={{ margin: '0 0 12px 0', fontSize: '15px', color: '#40291f', display: 'flex', alignItems: 'center', gap: '6px' }}>
+              🛒 부족한 재료 원클릭 장보기
+            </h4>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+              {result.raw.shopping_list.map((item, idx) => {
+                const cleanName = item.replace(/[☑️•\-\d+개|g|ml|약간()]/g, '').trim() || item;
+                const coupangUrl = `https://www.coupang.com/np/search?component=&q=${encodeURIComponent(cleanName)}`;
+                const kurlyUrl = `https://www.kurly.com/search?sword=${encodeURIComponent(cleanName)}`;
+
+                return (
+                  <div key={idx} style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    backgroundColor: '#fff',
+                    padding: '8px 14px',
+                    borderRadius: '10px',
+                    border: '1px solid #eee'
+                  }}>
+                    <span style={{ fontSize: '14px', color: '#333', fontWeight: 500 }}>{item}</span>
+                    <div style={{ display: 'flex', gap: '6px' }}>
+                      <a
+                        href={coupangUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        style={{
+                          backgroundColor: '#e52528',
+                          color: '#fff',
+                          padding: '4px 10px',
+                          borderRadius: '6px',
+                          fontSize: '11px',
+                          fontWeight: 600,
+                          textDecoration: 'none'
+                        }}
+                      >
+                        쿠팡
+                      </a>
+                      <a
+                        href={kurlyUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        style={{
+                          backgroundColor: '#5f0080',
+                          color: '#fff',
+                          padding: '4px 10px',
+                          borderRadius: '6px',
+                          fontSize: '11px',
+                          fontWeight: 600,
+                          textDecoration: 'none'
+                        }}
+                      >
+                        컬리
+                      </a>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
         {/* 하단 액션 영역이 존재할 경우만 구분선 및 children 출력 */}
         {children && (
           <>
