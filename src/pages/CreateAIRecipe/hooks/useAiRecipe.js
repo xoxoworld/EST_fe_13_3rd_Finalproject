@@ -384,7 +384,7 @@ export function useAiRecipe() {
     setIsAuthModalOpen(false);
 
     // 로그인 완료 후 다시 현재 화면으로 돌아올 수 있도록 current path 저장 전달
-    navigate('/auth/login', {
+    navigate('/login', {
       state: { from: location.pathname },
     });
   };

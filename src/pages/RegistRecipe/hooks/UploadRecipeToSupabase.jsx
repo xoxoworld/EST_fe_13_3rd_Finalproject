@@ -130,7 +130,7 @@ export async function UploadRecipeToSupabase(recipeRawData, user, isTempSaved = 
       ingredients: recipeRawData.ingredients || [],
       steps: updatedSteps,
       thumbnail_url: thumbnailUrl,
-      ispublic: recipeRawData.ispublic || true,
+      ispublic: recipeRawData.ispublic ?? recipeRawData.isPublic ?? true,
       istempsaved: isTempSaved,
     };
 

@@ -1,0 +1,211 @@
+.ingredientsSection {
+  background-color: #fff;
+  border: 1px solid rgba(226, 103, 72, 0.15);
+  border-radius: 24px;
+  padding: 28px 32px;
+  margin-top: 32px;
+  box-shadow: 0 4px 20px rgba(64, 41, 31, 0.05);
+}
+
+.headerRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.titleArea {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.title {
+  color: var(--brand-brown, #40291f);
+  margin: 0;
+}
+
+.servingsHint {
+  font-size: 14px;
+  color: var(--brand-gray, #6b625e);
+}
+
+.smartCookingCta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: linear-gradient(135deg, #f26b3a, #ff8c61);
+  color: #fff;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(242, 107, 58, 0.3);
+  transition: all 0.2s;
+}
+
+.smartCookingCta:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 22px rgba(242, 107, 58, 0.4);
+}
+
+/* 영양 성분 요약 뱃지 바 */
+.nutritionBanner {
+  background-color: var(--brand-cream, #faf5ee);
+  border-radius: 16px;
+  padding: 14px 20px;
+  margin-bottom: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.nutritionTitle {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--brand-brown, #40291f);
+}
+
+.nutritionPills {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.nutritionPill {
+  font-size: 13px;
+  background-color: #fff;
+  border: 1px solid #ebdcd5;
+  padding: 4px 12px;
+  border-radius: 999px;
+  color: #555;
+}
+
+.nutritionPill strong {
+  color: var(--brand-primary, #f26b3a);
+}
+
+/* 재료 리스트 */
+.ingredientsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 14px;
+}
+
+.ingredientCard {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background-color: #fbf9f6;
+  border: 1px solid #f0e9e2;
+  border-radius: 14px;
+  padding: 12px 16px;
+  transition: all 0.2s;
+}
+
+.ingredientCard:hover {
+  border-color: #e5d7cb;
+  background-color: #f6f2ec;
+}
+
+.ingredientCard.checked {
+  opacity: 0.6;
+  background-color: #f3f3f3;
+}
+
+.leftInfo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.checkbox {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--brand-primary, #f26b3a);
+  cursor: pointer;
+}
+
+.nameAmount {
+  display: flex;
+  flex-direction: column;
+}
+
+.ingredientName {
+  font-size: 15px;
+  font-weight: 600;
+  color: #222;
+}
+
+.checked .ingredientName {
+  text-decoration: line-through;
+  color: #888;
+}
+
+.substituteBadge {
+  font-size: 11px;
+  color: #e26748;
+  background-color: #fff0eb;
+  padding: 2px 6px;
+  border-radius: 4px;
+  margin-top: 3px;
+  display: inline-block;
+  width: fit-content;
+}
+
+/* 원클릭 장보기 버튼 그룹 */
+.shopButtons {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.shopBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: all 0.15s;
+}
+
+.coupangBtn {
+  background-color: #e52528;
+  color: #fff;
+}
+
+.coupangBtn:hover {
+  background-color: #c91f22;
+}
+
+.kurlyBtn {
+  background-color: #5f0080;
+  color: #fff;
+}
+
+.kurlyBtn:hover {
+  background-color: #4b0066;
+}
+
+@media (max-width: 640px) {
+  .ingredientsSection {
+    padding: 20px;
+  }
+  .ingredientsGrid {
+    grid-template-columns: 1fr;
+  }
+  .smartCookingCta {
+    width: 100%;
+    justify-content: center;
+  }
+}
