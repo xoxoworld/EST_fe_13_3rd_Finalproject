@@ -22,7 +22,7 @@ const CATEGORY_ORDER = [
   { id: "가공/유제품/기타", icon: "🥛", label: "가공 / 유제품 / 기타" },
 ];
 
-export default function Cart(): React.ReactElement {
+export default function Cart() {
   const {
     cartItems,
     totalCount,
@@ -45,7 +45,7 @@ export default function Cart(): React.ReactElement {
     totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
 
   // 수동 재료 추가 핸들러
-  const handleAddItemSubmit = (e: React.FormEvent) => {
+  const handleAddItemSubmit = (e) => {
     e.preventDefault();
     if (!inputName.trim()) return;
 
