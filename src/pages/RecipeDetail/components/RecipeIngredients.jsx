@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import {
   ShoppingCartOutlined,
-  PlayCircleOutline,
+  PlayArrow,
 } from "@mui/icons-material";
 import styles from "./RecipeIngredients.module.css";
 
@@ -44,7 +44,7 @@ export default function RecipeIngredients({ recipe, onStartCookingMode }) {
             className={styles.smartCookingCta}
             onClick={onStartCookingMode}
           >
-            <PlayCircleOutline /> 스마트 조리 모드 시작하기
+            <PlayArrow /> 스마트 조리 모드 시작하기
           </button>
         )}
       </div>
