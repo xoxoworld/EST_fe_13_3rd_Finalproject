@@ -1,9 +1,8 @@
-# 🍳 깃깔나는 레시피 - 생성형 AI 기반 맞춤형 레시피 서비스
+# 🍳 깃깔나는 레시피 - 생성형 AI 기반 맞춤형 레시피 & 스마트 쿠킹 플랫폼
 
-> 사용자의 조건에 맞는 레시피를 AI로 생성하고, 레시피 탐색·저장·후기·커뮤니티까지 제공하는 레시피 플랫폼
+> 사용자의 조건에 맞는 레시피를 AI로 생성하고, 스마트 조리 모드·장보기·레시피 탐색·저장·후기·커뮤니티까지 제공하는 올인원 스마트 레시피 플랫폼
 
-🔗 **배포 사이트 : [깃깔나는 레시피](https://est-fe-13-3st-finalproject.vercel.app/)**
-
+🔗 **배포 사이트 : [깃깔나는 레시피](https://est-fe-13-3st-finalproject.vercel.app/)**  
 🔗 **발표 자료 : [Figma Slides](https://www.figma.com/deck/oWOYL2FSTLR8VeDpPIxCfm/%EB%B0%9C%ED%91%9C%EC%9E%90%EB%A3%8C?node-id=9-9691&t=cAuiaPQiz8vmvn4l-1)**
 
 ---
@@ -11,33 +10,31 @@
 ## 1. 프로젝트 소개
 
 ### 📌 프로젝트 개요
+**깃깔나는 레시피**는 생성형 AI(OpenAI GPT-4o / GPT-4o-mini Vision / DALL-E / Supabase Edge Functions)를 활용하여 사용자의 잔여 재료와 음식 종류, 인원수 등의 조건에 맞는 레시피와 이미지를 자동 생성하고, 조리 중 화면 꺼짐 방지 및 음성 안내를 지원하는 **스마트 쿠킹 어시스턴트 웹 서비스**입니다.
 
-**깃깔나는 레시피**는 생성형 AI를 활용하여 사용자의 재료와 음식 종류, 인원수 등의 조건에 맞는 레시피를 생성하고, 다양한 레시피를 탐색하고 공유할 수 있도록 만든 웹 서비스입니다.
+AI가 생성한 레시피를 실제 서비스 데이터로 저장할 수 있으며, 일반 레시피 등록과 검색·필터링뿐 아니라 **스마트 조리 모드(Wake Lock/TTS/타이머), 스마트 장보기(코너별 자동 분류/이커머스 연계/냉장고 자동 입고), 활동 뱃지 게이미피케이션, 좋아요, 북마크, 후기, 커뮤니티 기능**까지 유기적으로 결합했습니다.
 
-AI가 생성한 레시피를 실제 서비스 데이터로 저장할 수 있으며, 일반 레시피 등록과 검색·필터링뿐 아니라 좋아요, 북마크, 후기, 커뮤니티 기능까지 함께 구현했습니다.
-
-Supabase를 활용하여 사용자 인증, 데이터베이스, 이미지 저장소를 구성하고, AI API는 Edge Functions를 통해 호출하여 클라이언트에 API Key가 노출되지 않도록 처리했습니다.
+Supabase를 활용하여 사용자 인증, 데이터베이스, 이미지 저장소를 구성하고, AI API는 Edge Functions를 통해 호출하여 클라이언트에 API Key가 노출되지 않도록 보안을 강화했습니다.
 
 ### 🎯 주요 목표
-
-- 사용자 조건을 반영한 **AI 레시피 및 이미지 생성**
-- 레시피 **등록·조회·수정·삭제** 기능 구현
-- 검색·필터·정렬을 활용한 **레시피 탐색 기능**
-- 좋아요·북마크·후기를 활용한 **사용자 참여 기능**
-- 레시피와 연결할 수 있는 **커뮤니티 기능**
-- Supabase Auth 기반 **사용자 인증 및 프로필 관리**
-- Desktop / Tablet / Mobile **반응형 웹 구현**
-- 웹 표준·접근성·SEO·성능을 고려한 서비스 최적화
+- **멀티모달 생성형 AI 결합**: OpenAI Vision 기반의 냉장고 사진 식재료 인식, 사용자 조건 맞춤 AI 레시피 및 조리 완성 이미지 생성
+- **스마트 조리 핸즈프리 UX**: 조리 중 화면 꺼짐 방지(Screen Wake Lock API), 음성 안내(Web Speech API TTS), 단계별 카운트다운 타이머(Web Audio API) 구현
+- **스마트 장보기 & 냉장고 선순환**: 레시피/식단 재료 일괄 담기, 마트 5대 코너별 자동 분류, 쿠팡/컬리 검색 링크, 장보기 완료 시 'AI 냉장고' 자동 입고
+- **게이미피케이션 & 리텐션**: 활동 기반 6종 요리 뱃지 시스템과 프로그레스 바로 참여도 증대
+- **데이터 보존 및 안정성**: 5단계 Multi-step Form, LocalStorage/DB 기반 임시 저장(`is_temp_saved`) 및 복구 파이프라인 구축
+- **성능 및 보안 최적화**: Supabase Edge Functions로 API Key 격리, `browser-image-compression`으로 이미지 압축 후 Storage 업로드 및 Public URL만 DB 매핑
+- **Desktop / Tablet / Mobile 반응형 웹**: 모든 기기 환경에 최적화된 반응형 UI 및 모바일 하단 네비게이션(BottomNav) 구축
 
 ---
 
 ## 2. 개발 기간
 
-| 구분               | 기간                        |
-| ------------------ | --------------------------- |
+| 구분 | 기간 |
+| --- | --- |
 | 전체 프로젝트 기간 | **2026.07.15 ~ 2026.08.21** |
-| 주요 구현 기간     | **2026.07.28 ~ 2026.08.21** |
-| 프로젝트 유형      | **4인 팀 프로젝트**         |
+| 주요 구현 기간 | **2026.07.28 ~ 2026.08.21** |
+| 기능 고도화 & 최적화 | **2026.08.23 ~** |
+| 프로젝트 유형 | **4인 팀 프로젝트** |
 
 ```mermaid
 gantt
@@ -54,209 +51,142 @@ gantt
     스타일가이드 정립         :des2, 2026-07-25, 2d
     디자인 시안 제작         :des3, 2026-07-27, 2d
 
-    section 백엔드
+    section 백엔드 & AI
     API / 데이터 구조 분석   :back1, 2026-07-29, 3d
-    비동기 통신 / 데이터 렌더링 :back2, 2026-08-01, 7d
+    비동기 통신 / Edge Functions :back2, 2026-08-01, 7d
     컴포넌트 설계 / 예외 처리  :back3, 2026-08-07, 7d
 
-    section 프론트엔드
+    section 프론트엔드 & 최적화
     반응형 설계               :front1, 2026-08-07, 2d
     디자인 작업               :front2, 2026-08-09, 5d
+    스마트쿡 & 장보기 고도화  :front3, 2026-08-23, 2d
 
-    section 마무리 및 발표
+    section 마무리 및 배포
     통합 테스트               :test, 2026-08-14, 5d
-    발표 자료 제작           :demo, 2026-08-19, 2d
+    Vercel 배포 & 최적화     :demo, 2026-08-19, 5d
 ```
 
 ---
 
 ## 3. 팀원 소개 및 담당 역할
 
-| 이름       | 담당 영역                                    | 주요 담당 기능                                               |
-| ---------- | -------------------------------------------- | ------------------------------------------------------------ |
-| **이성희** | **메인 페이지 · 공통 컴포넌트**              | 메인 콘텐츠, 공통 컴포넌트, 주간 식단, 반응형 UI             |
-| **남윤동** | **레시피 목록 · 마이페이지**                 | 검색·필터·정렬·페이지네이션, 프로필 및 활동 관리             |
-| **주후산** | **AI 레시피 생성 · 레시피 등록**             | AI 레시피 생성, 단계형 등록 폼, 이미지·Storage 연동          |
-| **최정원** | **커뮤니티 · 로그인/회원가입 · 레시피 상세** | Auth, 상세·후기, 좋아요·북마크, 커뮤니티 CRUD 및 레시피 연결 |
+| 이름 | 담당 영역 | 주요 담당 기능 |
+| --- | --- | --- |
+| **이성희** | **메인 페이지 · 공통 컴포넌트 · 스마트 장보기** | • 메인 홈 7대 섹션 분리 모듈화 아키텍처 구축<br>• OpenAI Vision 연동 냉장고 사진 식재료 자동 인식<br>• 주간 7일 식단 미리보기 & 식단 재료 장보기 일괄 연동<br>• 스마트 장보기(`/cart`) 전용 페이지 & 카테고리 자동 분류<br>• 장보기 완료 ➔ AI 냉장고 자동 입고(`moveToFridge`) 파이프라인 |
+| **남윤동** | **레시피 목록 · 마이페이지 · 게이미피케이션** | • 복합 쿼리 필터링(음식 종류/난이도/식단 태그) & 0.5s 디바운스 검색<br>• Supabase `range()` 기반 서버 사이드 페이지네이션<br>• 마이페이지 요리 활동 뱃지 시스템 (6종 동적 달성률 & 프로그레스 바)<br>• 마이페이지 내 `장보기 목록` 탭 연동 및 프로필 연쇄 동기화 |
+| **주후산** | **AI 레시피 생성 · 레시피 등록** | • 사용자 조건 기반 동적 프롬프트 빌더 및 AI 옵션 제어<br>• 5단계 Multi-step Form 위저드 & AI 생성 데이터 자동 채우기<br>• LocalStorage/DB 기반 임시 저장(`is_temp_saved`) 및 복구 시스템<br>• AI 추천 부족 재료(`shopping_list`) 장바구니 원클릭 담기 연계<br>• Storage 이미지 압축 전처리 및 Public URL DB 매핑 최적화 |
+| **최정원** | **레시피 상세 · 스마트 조리 모드 · 커뮤니티** | • **스마트 조리 모드**: Screen Wake Lock(화면 꺼짐 방지), Web Speech API(TTS), 내장 카운트다운 타이머(Web Audio)<br>• **재료 & 쇼핑**: 재료 체크리스트, 쿠팡/컬리 원클릭 검색, AI 영양 성분 대시보드<br>• 커뮤니티 Masonry 레이아웃, 무한 스크롤, 게시글/댓글 CRUD<br>• Supabase Auth 기반 로그인/회원가입, 좋아요/북마크 RPC 원자적 처리 |
 
 ---
 
 ## 4. 기술 스택
 
-| 분류                       | 기술                          |
-| -------------------------- | ----------------------------- |
-| **Frontend**               | React, JavaScript, TypeScript |
-| **Build Tool**             | Vite                          |
-| **Routing**                | React Router                  |
-| **Styling**                | CSS Modules, CSS              |
-| **UI**                     | Material UI, Lucide React     |
-| **Backend / Database**     | Supabase Database             |
-| **Authentication**         | Supabase Auth                 |
-| **Storage**                | Supabase Storage              |
-| **Serverless**             | Supabase Edge Functions       |
-| **AI**                     | Alan API, OpenAI API          |
-| **Deploy**                 | Vercel                        |
-| **Version Control**        | Git, GitHub                   |
-| **Design / Collaboration** | Figma, Discord, Notion        |
+| 분류 | 기술 |
+| --- | --- |
+| **Frontend** | React 19, JavaScript (ES6+), TypeScript |
+| **Web Native APIs** | Screen Wake Lock API, Web Speech API (TTS), Web Audio API |
+| **Build Tool** | Vite, browser-image-compression |
+| **Routing** | React Router v7 |
+| **Styling** | CSS Modules, CSS, SCSS |
+| **UI Components** | Material UI (MUI), Lucide React |
+| **Backend / Database** | Supabase Database (PostgreSQL) |
+| **Authentication** | Supabase Auth (Email, Google, Kakao OAuth) |
+| **Storage** | Supabase Storage |
+| **Serverless Functions** | Supabase Edge Functions (Deno) |
+| **AI Integration** | OpenAI API (GPT-4o, GPT-4o-mini Vision, DALL-E 3), Alan API |
+| **Deploy** | Vercel |
+| **Version Control & Docs** | Git, GitHub, Figma, Notion |
 
 ---
 
 ## 5. 주요 기능
 
-### 🤖 AI 레시피 생성
+### 🤖 AI 레시피 & Vision 식재료 사진 인식
+- **OpenAI Vision 사진 인식**: 냉장고나 식재료 사진을 업로드하면 `gpt-4o-mini` Vision 모델이 실제 식재료명을 시각 분석하여 태그로 자동 추가
+- **동적 프롬프트 빌더**: 보유 재료, 제외 재료, 요리 카테고리, 인분 수, 난이도 조건을 조합해 AI 레시피 및 쇼핑리스트 생성
+- **비동기 멀티 스테이지 로딩**: 텍스트 생성 ➔ 이미지 생성 단계별 시각화 안내
+- **원클릭 부족 재료 담기**: 생성 결과의 `shopping_list`에서 장바구니로 부족한 재료를 한 번에 추가
 
-- 재료, 음식 종류, 인원수 등 사용자 조건 입력
-- 입력 조건을 기반으로 AI 레시피 생성
-- 생성 과정에 따른 단계별 Loading UI 제공
-- 생성된 레시피 데이터를 등록 페이지로 전달
-- AI를 활용한 레시피 관련 이미지 생성
-- Supabase Edge Functions를 통한 AI API 호출
+### 📝 5단계 레시피 등록 (Multi-step Form)
+- **5단계 입력 위저드**: 기본 정보 ➔ 재료 ➔ 조리 과정 ➔ 완성 이미지 ➔ 공개/태그 설정
+- **AI 결과 자동 채우기**: 생성된 AI 레시피 JSON 데이터를 등록 폼에 자동 입력
+- **임시 저장 및 복구**: 작성 중 이탈 시 LocalStorage 및 DB `is_temp_saved` 컬럼을 통한 복구 팝업 제공
+- **이미지 최적화**: 클라이언트 단 압축 후 Supabase Storage 업로드 및 Public URL만 DB에 저장
 
-### 📝 레시피 등록
+### 🍳 스마트 조리 모드 & 재료 대시보드 (레시피 상세)
+- **Screen Wake Lock API**: 요리 중 화면이 절전 모드로 꺼지지 않도록 자동 방지 (화면 켜짐 유지 뱃지)
+- **Web Speech API (TTS)**: 조리 단계별 설명과 꿀팁을 자연스러운 한국어 음성으로 리딩
+- **내장 인터랙티브 타이머**: 설명문 속 시간 텍스트 자동 파싱, 퀵 추가(+1분/+3분/+5분), 완료 시 3화음 차임벨 사운드 알림
+- **재료 체크리스트 & 원클릭 장보기**: 보유 재료 체크, 쿠팡 로켓프레시 / 마켓컬리 즉시 검색 링크
+- **AI 영양 성분 대시보드**: 1인분 기준 열량(kcal), 탄수화물, 단백질, 지방 예상치 제공
+- **구조화 데이터**: Schema.org `Recipe` JSON-LD 메타데이터 자동 주입으로 검색엔진 노출 최적화
 
-- 여러 단계로 나눈 Multi-step Form 구성
-- 기본 정보·재료·조리 과정·이미지·공개 옵션 입력
-- AI 생성 결과를 등록 폼에 자동 반영
-- 일반 사용자 직접 레시피 등록
-- 기존 레시피 수정 시 입력 데이터 재사용
-- 레시피 이미지 Supabase Storage 저장
-- 등록 데이터를 Supabase Database와 연동
+### 🛒 스마트 장보기 (`/cart`) & AI 냉장고 연동
+- **통합 장바구니**: 레시피 상세, AI 생성 결과, 주간 식단에서 부족한 재료를 한 번에 수집
+- **5대 코너 자동 분류**: 채소/과일(🥬), 정육/계란(🥩), 수산/해산물(🐟), 양념/오일(🧂), 가공/유제품(🥛) 자동 그루핑 및 동일 재료 수량 자동 병합
+- **마트 현장 체크리스트**: 실시간 구매 완료 체크 및 진행률 프로그레스 바 제공
+- **이커머스 연계**: 쿠팡 / 마켓컬리 원클릭 검색
+- **목록 공유하기**: 카카오톡 및 메시지 전송용 체크리스트 클립보드 복사
+- **🌟 장보기 완료 ➔ AI 냉장고 자동 입고 (`moveToFridge`)**: 구매 완료된 재료가 메인 홈의 'AI 냉장고 털기' 보유 태그로 즉시 자동 이동하여 새로운 요리 추천으로 연결
 
-### 🔍 레시피 목록
+### 🏠 메인 페이지 (7대 섹션 모듈화)
+- **7대 독립 섹션 구조**: Hero, TodayRecipe, EditorPick, FridgeAi, WeeklyMealPlan, ReviewSlider, CtaBanner로 분리하여 렌더링 성능 최적화
+- **스마트 하이브리드 Fallback**: DB 조회 실패 시 로컬 모의 데이터를 자동 렌더링하여 빈 화면 방지
+- **주간 7일 맞춤 식단**: AI 기반 일주일 식단 구성, 요일별 단독 식단 교체, 7일 식단 재료 장보기 일괄 담기
+- **무한 롤링 슬라이더**: CSS Keyframes 애니메이션 기반 커뮤니티 후기 무한 롤링
 
-- 레시피 검색
-- 음식 종류·난이도·식단 조건 필터링
-- 최신순·조회순·좋아요순 등 정렬
-- Supabase `range()` 기반 페이지네이션
-- 검색 입력 Debouncing 적용
-- Header 검색과 레시피 목록 검색 연동
-- 데이터 로딩 시 Skeleton UI 제공
+### 👤 마이페이지 & 게이미피케이션
+- **요리 활동 뱃지 시스템**: AI 셰프, 냉파 달인, 인기 요리사, 마스터 셰프, 건강식 러버, 소통의 미식가 등 6종 활동 뱃지 및 실시간 달성률 프로그레스 바
+- **장보기 목록 탭 연동**: 마이페이지 내에서도 장보기 체크리스트를 즉시 확인 및 냉장고 입고 제어
+- **연쇄 프로필 동기화**: 닉네임/아바타 변경 시 `profiles`, `recipes`, `comments` 테이블 일괄 Cascade Update
+- **낙관적 업데이트 (Optimistic Update)**: 레시피 공개/비공개 상태 전환 시 선 UI 반영
 
-### 📖 레시피 상세
+### 🔍 레시피 둘러보기 (목록)
+- **복합 쿼리 필터링**: 카테고리, 난이도, 식단 태그(`tags` 배열 대조) 및 동적 정렬(최신/평점/조회/좋아요)
+- **서버 사이드 페이지네이션**: `range()` 기반 9개씩 효율적 데이터 페이징
+- **0.5s 디바운스 검색**: 불필요한 연쇄 API 호출 방지 및 Header 검색어와 실시간 동기화
 
-- 레시피 기본 정보·재료·조리 과정 조회
-- 작성자 프로필 정보 연동
-- 레시피 조회수 증가
-- 좋아요 및 북마크
-- 별점·내용·이미지를 포함한 후기 작성
-- 본인이 작성한 후기 수정·삭제
-- 관련 레시피 조회
-- AI 기반 조리 과정 요약
-- AI 요약 중복 생성을 방지하기 위한 DB Claim 처리
-
-### 💬 커뮤니티
-
-- 최신·인기·요리 후기·질문·자유·북마크 카테고리
-- 게시글 작성·조회·수정·삭제
-- 댓글 작성·수정·삭제
-- 게시글 좋아요 및 북마크
-- 북마크한 게시글만 모아보기
-- 이미지 첨부
-- 등록된 레시피 검색 및 게시글 연결
-- Masonry 기반 반응형 카드 레이아웃
-- Intersection Observer 기반 무한 스크롤
-- 최초 진입 시 Skeleton UI 적용
-
-### 🔐 로그인 / 회원가입
-
-- 이메일 회원가입 및 로그인
-- Google OAuth 로그인
-- Kakao OAuth 로그인
-- 비밀번호 재설정
-- AuthContext 기반 로그인 상태 관리
-- 로그인 후 이전 페이지 복귀
-- 로그인 상태에 따른 접근 제어
-- `profiles` 테이블을 활용한 닉네임 및 프로필 이미지 관리
-
-### 👤 마이페이지
-
-- 사용자 프로필 조회 및 수정
-- 프로필 이미지 Supabase Storage 연동
-- 작성한 레시피 관리
-- 좋아요한 레시피 조회
-- 북마크한 레시피 조회
-- 레시피 공개 / 비공개 상태 변경
-- 작성 레시피 수정 및 삭제
-
-### 🛒 스마트 장보기
-- 레시피 상세, AI 생성 결과, 주간 식단에서 부족한 재료를 한 번에 담는 통합 장바구니
-- 마트 코너별(채소/정육/수산/양념/가공) 자동 카테고리 분류 및 중복 재료 수량 스마트 병합
-- 마트 현장 체크리스트 모드 (실시간 구매 완료 체크 및 진행률 프로그레스 바)
-- 쿠팡 로켓프레시 / 마켓컬리 원클릭 검색 연계
-- 카카오톡 및 클립보드 장보기 목록 공유
-- **장보기 완료 ➔ AI 냉장고 자동 입고**: 구매 완료된 재료가 메인 홈의 'AI 냉장고 털기' 보유 태그로 즉시 연동
-
-### 🏠 메인 페이지
-
-- 주요 레시피 및 서비스 콘텐츠 제공
-- AI 레시피 생성 기능 연결
-- 사용자 재료 기반 콘텐츠 제공
-- 주간 식단 UI
-- 커뮤니티 콘텐츠 노출
-- Desktop / Tablet / Mobile 반응형 UI
+### 💬 커뮤니티 & 소셜
+- **후기 및 게시글 CRUD**: 요리 후기, 질문, 자유 게시글 작성 및 이미지 첨부
+- **레시피 연결**: 등록된 레시피를 게시글에 링크하여 레시피 상세로 즉시 이동
+- **Masonry 레이아웃 & 무한 스크롤**: Intersection Observer 기반의 매끄러운 피드 탐색
 
 ---
 
-## 6. 트러블 슈팅
+## 6. 트러블 슈팅 & 아키텍처 개선
 
-| 문제                           | 원인                                                                                                       | 해결                                                                                                            |
-| ------------------------------ | ---------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| **AI API Key 노출 위험**       | Frontend에서 AI API를 직접 호출할 경우 브라우저에서 Key가 노출될 수 있음                                   | API 요청을 **Supabase Edge Functions**로 분리하여 Key를 서버 환경에서만 사용                                    |
-| **AI 이미지 데이터 용량 증가** | 생성 이미지를 Base64 상태로 DB에 저장하면 데이터 크기가 크게 증가함                                        | 이미지를 바이너리로 변환해 **Supabase Storage**에 업로드하고 DB에는 URL만 저장                                  |
-| **AI 요약 중복 요청**          | 같은 레시피에 여러 사용자가 접근하면 동일한 AI 요약 생성 요청이 동시에 발생할 수 있음                      | DB에 **Claim Token**을 저장해 하나의 요청만 AI 생성을 수행하도록 제어하고 완료 결과를 재사용                    |
-| **좋아요 카운트 동시성 문제**  | Frontend에서 조회된 기존 값을 기준으로 직접 증감하면 여러 요청이 겹칠 때 실제 DB 값과 달라질 가능성이 있음 | Supabase **RPC**를 이용해 Database에서 원자적으로 카운트를 변경                                                 |
-| **커뮤니티 초기 로딩 지연**    | 게시글·프로필·이미지 데이터를 한 번에 처리하면서 최초 렌더링 시간이 증가                                   | 게시글 우선 조회 후 프로필을 후속 처리하고 **Skeleton UI와 무한 스크롤**을 적용                                 |
-| **검색 요청 과다 발생**        | 검색 입력마다 즉시 DB Query가 실행됨                                                                       | **Debouncing**을 적용하여 일정 시간 입력이 없을 때만 검색 실행                                                  |
-| **상세페이지 Layout Shift**    | Skeleton과 실제 콘텐츠의 크기 차이로 데이터 로딩 후 화면이 이동                                            | 실제 콘텐츠 구조와 비슷한 Skeleton을 적용해 영역을 미리 확보                                                    |
-| **사용자 프로필 정보 불일치**  | 페이지별로 서로 다른 사용자 데이터를 참조하면서 변경된 닉네임이나 이미지가 바로 반영되지 않음              | `profiles`를 공통 사용자 정보로 사용하고 **UserAvatar / AuthContext**를 통해 여러 페이지에서 동일한 데이터 참조 |
-| **Mixed Content 경고**         | 일부 기존 프로필 이미지 URL이 HTTP 주소로 저장되어 HTTPS 배포 환경에서 차단됨                              | 프로필 이미지 URL을 정리하고 HTTPS 환경에서 사용할 수 있는 Storage URL을 기준으로 처리                          |
+| 문제 | 원인 | 해결 |
+| --- | --- | --- |
+| **조리 중 화면 꺼짐 및 손 조작 불가** | 스마트폰으로 레시피를 보며 요리할 때 화면이 꺼지거나 양념 묻은 손으로 조작이 어려움 | **Screen Wake Lock API**로 화면 절전 모드를 자동 차단하고, **Web Speech API(TTS)** 및 내장 타이머(Web Audio 차임벨)를 결합한 **스마트 조리 모드** 구축 |
+| **레시피 비공개 설정 무시 버그** | 레시피 등록 시 비공개(`false`)로 설정해도 무조건 공개(`true`)로 저장됨 | `ispublic: recipe.ispublic \|\| true`의 Falsy 논리 연산자 결함을 **Nullish 병합 연산자(`??`)**로 수정하여 `false` 값이 정상 유지되도록 해결 |
+| **로그인 리다이렉트 404** | AI 레시피 생성 화면에서 비회원이 등록 클릭 시 빈 화면/404 발생 | 미정의된 라우트 `/auth/login`을 실제 라우트인 `/login`으로 일원화하고 `state.from` 복귀 경로 보존 |
+| **Vercel 빌드 Missing Export** | `@mui/icons-material`에서 `PlayCircleOutline` 아이콘을 찾을 수 없어 프로덕션 빌드 실패 | 패키지 표준 안정 아이콘인 **`PlayArrow`**로 교체하여 빌드 성공 |
+| **JSX 파일 내 TS 타입 빌드 에러** | `.jsx` 파일에 TypeScript 반환 타입 표기(`: React.ReactElement`)가 포함되어 Vite 변환 에러 발생 | 순수 JavaScript 문법으로 정제하여 빌드 파이프라인 안정화 |
+| **거대 모놀리스 컴포넌트** | `Home.tsx`가 1,155줄에 달해 유지보수성 저하 및 불필요한 전체 리렌더링 유발 | 7대 독립 서브 컴포넌트로 분리하고 전역 알림(`NotificationContext`)으로 토스트 시스템 단일화 |
+| **AI API Key 노출 위험** | Frontend에서 AI API를 직접 호출할 경우 브라우저에서 Key가 노출될 수 있음 | API 요청을 **Supabase Edge Functions**로 분리하여 Key를 서버 환경에서만 안전하게 격리 사용 |
+| **AI 이미지 데이터 용량 증가** | 생성 이미지를 Base64 상태로 DB에 저장하면 데이터 크기가 크게 증가하여 DB IOPS 과부하 유발 | `browser-image-compression`으로 압축 후 **Supabase Storage**에 업로드하고 DB에는 Public URL만 매핑 |
+| **사용자 프로필 정보 불일치** | 마이페이지에서 닉네임 변경 시 기존 작성 레시피/댓글의 작성자명이 구버전으로 남음 | `profiles` update 후 `recipes` 및 `recipe_comments` 테이블까지 연쇄 업데이트(Cascade Update)되도록 파이프라인 구축 |
+| **검색 요청 과다 발생** | 검색 입력마다 즉시 DB Query가 실행되어 성능 저하 유발 | **500ms Debouncing**을 적용하여 입력 완료 시점에만 단일 요청이 실행되도록 제어 |
 
 ---
 
 ## 7. 웹 품질 및 최적화
 
-### ✅ 웹 표준
+### ✅ 웹 표준 & 접근성
+- 시맨틱 마크업(`header`, `main`, `section`, `article`, `footer`, `nav`) 준수
+- WAVE 및 Lighthouse Accessibility 기반 명도 대비, 이미지 `alt`, ARIA 속성(`aria-label`, `aria-modal`) 적용
+- 키보드 탭 이동 및 모달 포커스 트랩 대응
 
-- **W3C Validator**를 활용한 HTML 웹 표준 검사
-- 주요 Error 및 Warning 점검
-- 시맨틱 마크업과 올바른 HTML 구조 확인
+### ⚡ 성능 및 최적화
+- **Route 기반 코드 스플리팅**: `React.lazy` 및 `Suspense`를 활용하여 초기 번들 크기 최소화
+- **LocalStorage & Context 동기화**: 장바구니 및 냉장고 태그 데이터를 로컬에 영구 캐싱하여 즉각적인 UI 반응성 확보
+- **이미지 Lazy Loading & Eager 분기**: LCP 핵심 이미지는 `fetchPriority="high"`, 하단 카드는 `loading="lazy"` 적용
+- **500ms Debouncing**: 검색 및 필터 입력 시 불필요한 연쇄 API 호출 억제
 
-### ♿ 웹 접근성
-
-- **WAVE** 및 **Lighthouse Accessibility** 검사
-- 이미지 `alt` 속성 적용
-- 버튼 및 입력 요소 접근성 확인
-- 명도 대비 점검
-- `aria-label` 등 ARIA 속성 적용
-- 키보드 접근 가능 여부 점검
-
-### ⚡ 성능
-
-- Lighthouse Performance 점검
-- Skeleton UI를 활용한 초기 로딩 UX 개선
-- 이미지 Lazy Loading 적용
-- 검색 Debouncing
-- 커뮤니티 Infinite Scroll
-- 필요한 데이터의 단계적 조회
-- Supabase Storage를 활용한 이미지와 DB 데이터 분리
-
-### 🔎 SEO
-
-- 페이지별 `title` 및 `description`
-- Canonical URL
-- Open Graph 메타데이터
-- OG 이미지
-- 로그인 / 회원가입 페이지 `noindex`
-- `robots.txt`
-- `sitemap.xml`
-- 레시피 상세 페이지 구조화 데이터 적용
-
-### 🌐 Cross Browsing
-
-- Chrome / Edge 테스트
-- 동일한 화면 크기와 배율에서 레이아웃 비교
-- 주요 기능 및 UI 동작 확인
-- Desktop / Tablet / Mobile 반응형 화면 점검
+### 🔎 SEO & 메타데이터
+- 페이지별 고유 `title`, `description`, Canonical URL, Open Graph 메타태그 관리 (`SEO.jsx`)
+- 레시피 상세 페이지 Schema.org `Recipe` 구조화 데이터(JSON-LD) 자동 주입
+- `robots.txt` 및 `sitemap.xml` 배포
 
 ---
 
@@ -264,73 +194,75 @@ gantt
 
 ```text
 src/
-├── components/                         # Header, Footer, Layout, BottomNav, UserAvatar,
-│                                       # 인증 가드·확인 모달·SEO 등 공통 컴포넌트
+├── components/                         # 공통 컴포넌트
+│   ├── AuthGuardModal.jsx              # 로그인 유도 모달
+│   ├── BottomNav.tsx                   # 모바일 하단 네비게이션 (장보기 뱃지 연동)
+│   ├── ConfirmModal.jsx                # 공통 확인/삭제 모달
+│   ├── Footer.tsx                      # 전역 푸터
+│   ├── Header.tsx                      # 전역 헤더 & 장보기 뱃지 버튼 & 검색
+│   ├── Layout.tsx                      # 메인 레이아웃 래퍼
+│   ├── SEO.jsx                         # SEO 메타태그 관리
+│   ├── ScrollToTop.tsx                 # 페이지 전환 시 스크롤 리셋
+│   └── UserAvatar.jsx                  # 사용자 프로필 아바타
 │
 ├── context/
-│   ├── AuthContext.jsx                 # 인증 상태 관리 Context
+│   ├── AuthContext.jsx                 # Supabase 인증 및 세션 관리
 │   ├── CartContext.jsx                 # 스마트 장보기 전역 상태 & AI 냉장고 입고 Context
-│   └── NotificationContext.jsx         # 알림 상태 관리 Context
-│
-├── images/                             # 로그인/회원가입 등에서 사용하는 로컬 이미지
+│   └── NotificationContext.jsx         # MUI 전역 토스트 스낵바
 │
 ├── lib/
-│   └── supabaseClient.js               # Supabase Client 및 인증 저장소 설정
+│   └── supabaseClient.js               # Supabase Client 및 인증 쿠키 스토리지 설정
 │
 ├── pages/
-│   ├── Home/
-│   │   └── Home.tsx                    # 메인 페이지
+│   ├── Home/                           # 메인 홈 (7대 모듈 분리 완료)
+│   │   ├── Home.tsx                    # 메인 홈 오케스트레이션
+│   │   ├── Home.css
+│   │   └── components/
+│   │       ├── HeroSection.tsx
+│   │       ├── TodayRecipeSection.tsx
+│   │       ├── EditorPickSection.tsx
+│   │       ├── FridgeAiSection.tsx     # Vision AI 사진 인식 연동
+│   │       ├── WeeklyMealPlanSection.tsx # 식단 장보기 일괄 담기 연동
+│   │       ├── ReviewSliderSection.tsx
+│   │       └── CtaBannerSection.tsx
 │   │
-│   ├── Cart/
-│   │   ├── Cart.jsx                    # 스마트 장보기 메인 페이지
-│   │   └── Cart.module.css             # 장보기 스타일
+│   ├── Cart/                           # 스마트 장보기 (신규)
+│   │   ├── Cart.jsx                    # 장보기 메인 페이지 (체크리스트/쇼핑몰/공유)
+│   │   └── Cart.module.css
 │   │
-│   ├── CreateAIRecipe/
-│   │   ├── CreateAIRecipe.jsx          # AI 레시피 생성 메인 페이지
-│   │   ├── components/                 # 조건 입력 폼, 생성 로딩, 결과 표시 컴포넌트
-│   │   ├── hooks/                      # AI 레시피 생성 요청 및 상태 관리 Hook
-│   │   ├── RecipeJsonToMarkdown.jsx    # AI 응답 데이터를 Markdown 형태로 변환
-│   │   └── RecipeResultCard.jsx        # 생성된 레시피 결과 카드
+│   ├── RecipeDetail/                   # 레시피 상세 & 스마트 쿡
+│   │   ├── RecipeDetail.jsx
+│   │   ├── components/
+│   │   │   ├── SmartCookingModal.jsx   # 🍳 스마트 조리 모드 (Wake Lock, TTS, 타이머)
+│   │   │   ├── RecipeIngredients.jsx   # 🛒 재료 체크리스트 & 원클릭 장보기 & 영양 뱃지
+│   │   │   ├── RecipeAiSummary.jsx
+│   │   │   ├── RecipeOverview.jsx
+│   │   │   ├── RecipeReviews.jsx
+│   │   │   └── RecipeSteps.jsx
+│   │   └── hooks/
 │   │
-│   ├── RegistRecipe/
-│   │   ├── RegistRecipe.jsx            # 레시피 등록·수정 메인 페이지
-│   │   ├── components/                 # Step1~5 입력 단계 및 접근 제어 모달
-│   │   └── hooks/                      # 등록 Form 상태 및 Supabase 업로드 로직
+│   ├── CreateAIRecipe/                 # AI 레시피 생성
+│   │   ├── CreateAIRecipe.jsx
+│   │   ├── RecipeResultCard.jsx        # 🛒 부족 재료 장바구니 담기 연동
+│   │   └── hooks/
 │   │
-│   ├── RecipeList/
-│   │   └── RecipeList.jsx              # 레시피 검색·필터·정렬·페이지네이션
+│   ├── RegistRecipe/                   # 5단계 레시피 등록 위저드
+│   │   ├── RegistRecipe.jsx
+│   │   └── hooks/
+│   │       └── UploadRecipeToSupabase.jsx # 이미지 압축 & Storage 업로드
 │   │
-│   ├── RecipeDetail/
-│   │   ├── RecipeDetail.jsx            # 레시피 상세 메인 페이지
-│   │   ├── components/                 # 개요, 조리 과정, AI 요약, 후기, 관련 레시피
-│   │   ├── hooks/                      # 상세 데이터·좋아요/북마크·후기 상태 관리 Hook
-│   │   └── recipeDetailUtils.js        # 상세 페이지 공통 유틸리티
+│   ├── MyPage/                         # 마이페이지 & 게이미피케이션
+│   │   ├── MyPage.jsx                  # 장보기 목록 탭 연동
+│   │   └── components/
+│   │       └── CookingBadgesSection.jsx # 🏅 요리 활동 뱃지 시스템
 │   │
-│   ├── Community/
-│   │   ├── Community.jsx               # 커뮤니티 메인 페이지
-│   │   ├── components/                 # 피드, 카드, 상세·작성·레시피 선택 모달
-│   │   ├── hooks/                      # 게시글 조회·작성 및 댓글 상태 관리 Hook
-│   │   └── communityUtils.js           # 커뮤니티 공통 유틸리티
-│   │
-│   ├── MyPage/
-│   │   └── MyPage.jsx                  # 프로필 및 사용자 활동 관리
-│   │
-│   └── Auth/
-│       ├── Login.jsx                    # 로그인 페이지
-│       ├── SignUp.jsx                   # 회원가입 페이지
-│       ├── UpdatePassword.jsx           # 비밀번호 변경 페이지
-│       ├── components/                  # 소셜 로그인, 비밀번호 재설정, Auth UI
-│       ├── hooks/                       # Google·Kakao 소셜 로그인 Hook
-│       └── authConstants.js             # 인증 관련 공통 상수
+│   ├── RecipeList/                     # 레시피 둘러보기 (검색/필터/페이징)
+│   ├── Community/                      # 요리 후기 커뮤니티 피드
+│   └── Auth/                           # 로그인, 회원가입, 비밀번호 재설정
 │
-├── types/                               # Home 및 Navigation 관련 TypeScript 타입 정의
-│
-├── utils/
-│   ├── AlanApi.js                       # Alan API 요청 관련 유틸리티
-│   └── userProfile.js                   # 사용자 프로필 관련 공통 유틸리티
-│
-├── App.jsx                              # 전체 Route 및 페이지 구성
-├── App.css                              # App 공통 스타일
-├── index.css                            # 전역 스타일
-└── main.tsx                             # React Application Entry Point
+├── types/                              # TypeScript 인터페이스 (Home, Navigation 등)
+├── App.jsx                             # 라우팅 및 Suspense 코드 스플리팅
+├── App.css
+├── index.css
+└── main.tsx                            # React Entry Point (CartProvider 래핑)
 ```
