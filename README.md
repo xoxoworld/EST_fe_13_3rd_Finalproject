@@ -5,6 +5,23 @@
 🔗 **배포 사이트 : [깃깔나는 레시피](https://est-fe-13-3st-finalproject.vercel.app/)**  
 🔗 **발표 자료 : [Figma Slides](https://www.figma.com/deck/oWOYL2FSTLR8VeDpPIxCfm/%EB%B0%9C%ED%91%9C%EC%9E%90%EB%A3%8C?node-id=9-9691&t=cAuiaPQiz8vmvn4l-1)**
 
+## 🙋 내가 맡은 부분 — 이성희
+
+> 4인 팀 프로젝트에서 **메인 홈 · 공통 컴포넌트 · 스마트 장보기**를 맡았습니다. 아래는 제가 직접 설계하고 구현한 부분입니다.
+
+| 기능 | 어떻게 만들었나 | 코드 |
+| --- | --- | --- |
+| **사진으로 냉장고 재료 넣기** | 사진을 Base64로 바꿔 Supabase Edge Function(`recognize-ingredients`)에 보내고, 함수 안에서 `gpt-4o-mini` Vision을 호출합니다. OpenAI 키는 서버에만 있습니다. 인식 결과는 기존 재료 태그와 중복 없이 합칩니다. | [FridgeAiSection.tsx](src/pages/Home/components/FridgeAiSection.tsx) · [visionResult.ts](src/pages/Home/utils/visionResult.ts) |
+| **스마트 장보기 `/cart`** | 레시피 상세 · AI 결과 · 주간 식단에서 담은 재료를 한곳에 모읍니다. "양파 1개"를 이름과 수량으로 나누고, 같은 재료는 합치고, 마트 5개 코너로 자동 분류합니다. 새로고침해도 남도록 localStorage에 저장합니다. | [CartContext.jsx](src/context/CartContext.jsx) · [Cart.jsx](src/pages/Cart/Cart.jsx) |
+| **장보기 → 냉장고 연결** | 구매 체크한 재료를 'AI 냉장고 털기' 재료 태그로 옮겨(`moveToFridge`), 산 재료로 바로 다음 요리를 추천받는 흐름을 만들었습니다. | [CartContext.jsx](src/context/CartContext.jsx) |
+| **주간 식단 → 장보기** | 7일 식단을 미리 보고, 요일별로 교체하고, 일주일 치 재료를 장바구니에 한 번에 담습니다. | [WeeklyMealPlanSection.tsx](src/pages/Home/components/WeeklyMealPlanSection.tsx) |
+| **메인 홈 구조 개선** | 약 1,150줄이던 홈 컴포넌트를 7개 섹션 컴포넌트로 나누고, 홈은 데이터 조회와 조합만 맡도록 정리했습니다(현재 542줄). DB 조회가 실패해도 빈 화면 대신 예시 데이터로 렌더링합니다. | [pages/Home/](src/pages/Home) |
+
+**배포 후 다시 점검하며 고친 점**
+
+- **사진 인식이 실패해도 "인식 완료"로 보이던 문제** — 함수 호출이 실패하면 고정된 재료(파프리카 · 양배추 · 버섯)를 넣고 성공 알림을 띄우고 있었습니다. 사용자는 엉뚱한 재료가 들어간 이유를 알 수 없습니다. → 응답 처리를 `mergeRecognized`로 분리해 실패하면 재료를 바꾸지 않고 "직접 추가해 주세요"라고 알리도록 고치고, 테스트를 추가했습니다.
+- **"고추장"이 채소 코너로 분류되던 문제** — 키워드를 코너 순서대로 검사해서 "고추장"은 "고추"(채소), "굴소스"는 "굴"(수산)에 먼저 걸렸습니다. → **가장 길게 일치하는 키워드**의 코너를 고르도록 바꾸고, 헷갈리기 쉬운 재료로 테스트를 만들었습니다(`npm test`).
+
 ---
 
 ## 1. 프로젝트 소개
