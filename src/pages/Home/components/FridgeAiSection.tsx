@@ -2,6 +2,7 @@ import React, { useState, useRef } from "react";
 import { Link } from "react-router";
 import { supabase } from "../../../lib/supabaseClient";
 import type { MatchRecipe } from "../../../types/home";
+import { mergeRecognized } from "../utils/visionResult";
 
 interface FridgeAiSectionProps {
   tags: string[];
@@ -80,42 +81,22 @@ export default function FridgeAiSection({
         },
       });
 
-      let recognizedIngredients: string[] = [];
-
-      if (!error && data?.ingredients && Array.isArray(data.ingredients) && data.ingredients.length > 0) {
-        recognizedIngredients = data.ingredients;
-      } else {
-        // Fallback 시뮬레이션
-        recognizedIngredients = ["파프리카", "양배추", "버섯"];
+      const result = mergeRecognized(tags, data, error);
+      if (!result.ok) {
+        console.warn("Vision AI 인식 실패:", error ?? data);
+        onNotify("사진에서 재료를 인식하지 못했어요. 재료를 직접 추가해 주세요.", "error");
+        return;
       }
 
-      const updated = [...tags];
-      const newlyAdded: string[] = [];
-
-      recognizedIngredients.forEach((item) => {
-        const cleanName = item.trim();
-        if (cleanName && !updated.includes(cleanName)) {
-          updated.push(cleanName);
-          newlyAdded.push(cleanName);
-        }
-      });
-
-      onSetTags(updated);
-
-      if (newlyAdded.length > 0) {
-        onNotify(`[AI 인식 완료] ${newlyAdded.map((i) => `'${i}'`).join(", ")} 재료가 추가되었습니다! ✨`, "success");
+      onSetTags(result.tags);
+      if (result.added.length > 0) {
+        onNotify(`[AI 인식 완료] ${result.added.map((i) => `'${i}'`).join(", ")} 재료가 추가되었습니다! ✨`, "success");
       } else {
         onNotify("인식된 재료가 이미 목록에 모두 등록되어 있습니다.", "info");
       }
     } catch (err) {
-      console.warn("Vision AI 분석 오류 (Fallback 적용):", err);
-      const fallbackTags = ["파프리카", "양배추"];
-      const updated = [...tags];
-      fallbackTags.forEach((t) => {
-        if (!updated.includes(t)) updated.push(t);
-      });
-      onSetTags(updated);
-      onNotify(`[AI 인식] '파프리카', '양배추' 재료가 추가되었습니다.`, "success");
+      console.warn("Vision AI 분석 오류:", err);
+      onNotify("사진 분석 중 문제가 생겼어요. 잠시 후 다시 시도하거나 재료를 직접 추가해 주세요.", "error");
     } finally {
       setIsVisionAnalyzing(false);
       if (fileInputRef.current) {
