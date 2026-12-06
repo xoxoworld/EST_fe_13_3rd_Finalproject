@@ -32,12 +32,21 @@ export function classifyCategory(name = "") {
     "다진마늘", "양념", "소스", "카레", "짜장", "시즈닝", "파슬리", "바질",
   ];
 
-  if (vegKeywords.some((k) => lower.includes(k))) return "채소/과일";
-  if (meatKeywords.some((k) => lower.includes(k))) return "정육/계란";
-  if (seafoodKeywords.some((k) => lower.includes(k))) return "수산/해산물";
-  if (seasoningKeywords.some((k) => lower.includes(k))) return "양념/오일";
-
-  return "가공/유제품/기타";
+  // 가장 길게 일치하는 키워드의 코너로 분류합니다.
+  // (예: "고추장"은 "고추"(채소)보다 "고추장"(양념)이 더 길게 일치 → 양념/오일)
+  const corners = [
+    ["채소/과일", vegKeywords],
+    ["정육/계란", meatKeywords],
+    ["수산/해산물", seafoodKeywords],
+    ["양념/오일", seasoningKeywords],
+  ];
+  let best = { corner: "가공/유제품/기타", length: 0 };
+  for (const [corner, keywords] of corners) {
+    for (const k of keywords) {
+      if (k.length > best.length && lower.includes(k)) best = { corner, length: k.length };
+    }
+  }
+  return best.corner;
 }
 
 // 텍스트에서 재료명과 수량 자동 분리 (예: "양파 1개" -> name: "양파", amount: "1개")
