@@ -2,6 +2,8 @@ import React, { useState, useRef } from "react";
 import { Link } from "react-router";
 import { supabase } from "../../../lib/supabaseClient";
 import type { MatchRecipe } from "../../../types/home";
+import { addFridgeTags } from "../../../features/cart/cartLogic";
+import type { AiRecipePreset } from "../../CreateAIRecipe/aiPreset";
 
 interface FridgeAiSectionProps {
   tags: string[];
@@ -10,7 +12,6 @@ interface FridgeAiSectionProps {
   onSetTags: (tags: string[]) => void;
   recommendation: MatchRecipe;
   onRecommend: () => void;
-  isLoading: boolean;
   onNotify: (message: string, type: "success" | "info" | "warning" | "error") => void;
 }
 
@@ -21,7 +22,6 @@ export default function FridgeAiSection({
   onSetTags,
   recommendation,
   onRecommend,
-  isLoading,
   onNotify,
 }: FridgeAiSectionProps): React.ReactElement {
   const [isAddingTag, setIsAddingTag] = useState<boolean>(false);
@@ -29,6 +29,9 @@ export default function FridgeAiSection({
   const [isVisionAnalyzing, setIsVisionAnalyzing] = useState<boolean>(false);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  // AI 레시피 페이지로 냉장고 재료를 함께 넘긴다
+  const aiPreset: AiRecipePreset = { ingredients: tags };
 
   const handleAddTagSubmit = (e: React.FormEvent<HTMLFormElement>): void => {
     e.preventDefault();
@@ -80,42 +83,25 @@ export default function FridgeAiSection({
         },
       });
 
-      let recognizedIngredients: string[] = [];
-
-      if (!error && data?.ingredients && Array.isArray(data.ingredients) && data.ingredients.length > 0) {
-        recognizedIngredients = data.ingredients;
-      } else {
-        // Fallback 시뮬레이션
-        recognizedIngredients = ["파프리카", "양배추", "버섯"];
+      const recognized: unknown = data?.ingredients;
+      if (error || !Array.isArray(recognized) || recognized.length === 0) {
+        onNotify("사진에서 재료를 인식하지 못했습니다. 재료를 직접 추가하거나 다른 사진으로 다시 시도해 주세요.", "warning");
+        return;
       }
 
-      const updated = [...tags];
-      const newlyAdded: string[] = [];
+      const names = recognized.filter((item): item is string => typeof item === "string");
+      const { tags: updated } = addFridgeTags(tags, names);
+      const added = updated.slice(tags.length);
 
-      recognizedIngredients.forEach((item) => {
-        const cleanName = item.trim();
-        if (cleanName && !updated.includes(cleanName)) {
-          updated.push(cleanName);
-          newlyAdded.push(cleanName);
-        }
-      });
-
-      onSetTags(updated);
-
-      if (newlyAdded.length > 0) {
-        onNotify(`[AI 인식 완료] ${newlyAdded.map((i) => `'${i}'`).join(", ")} 재료가 추가되었습니다! ✨`, "success");
+      if (added.length > 0) {
+        onSetTags(updated);
+        onNotify(`[AI 인식 완료] ${added.map((i) => `'${i}'`).join(", ")} 재료가 추가되었습니다! ✨`, "success");
       } else {
         onNotify("인식된 재료가 이미 목록에 모두 등록되어 있습니다.", "info");
       }
     } catch (err) {
-      console.warn("Vision AI 분석 오류 (Fallback 적용):", err);
-      const fallbackTags = ["파프리카", "양배추"];
-      const updated = [...tags];
-      fallbackTags.forEach((t) => {
-        if (!updated.includes(t)) updated.push(t);
-      });
-      onSetTags(updated);
-      onNotify(`[AI 인식] '파프리카', '양배추' 재료가 추가되었습니다.`, "success");
+      console.warn("Vision AI 분석 오류:", err);
+      onNotify("사진 분석 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.", "error");
     } finally {
       setIsVisionAnalyzing(false);
       if (fileInputRef.current) {
@@ -209,45 +195,32 @@ export default function FridgeAiSection({
                 type="button"
                 className="btn-recommend" 
                 onClick={onRecommend} 
-                disabled={isLoading || isVisionAnalyzing}
+                disabled={isVisionAnalyzing}
               >
-                {isLoading ? "추천 중..." : "AI 레시피 추천받기"}
+                AI 레시피 추천받기
               </button>
             </div>
           </div>
         </div>
 
         {/* 오른쪽 결과 미리보기 영역 */}
-        <div className={`fridge-preview ${isLoading ? "loading" : ""}`}>
+        <div className="fridge-preview">
           <div>
             <div className="preview-header">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
                 <path d="m10 9 5 3-5 3z"/>
               </svg>
-              {isLoading ? "AI 분석 중..." : "AI 추천 레시피"}
+              AI 추천 레시피
             </div>
             
-            {isLoading ? (
-              <div className="preview-skeleton-wrapper">
-                <div className="skeleton-img pulse">
-                  <span className="spinner-emoji">🍳</span>
-                </div>
-                <div className="skeleton-info">
-                  <div className="skeleton-line title pulse"></div>
-                  <div className="skeleton-line desc pulse"></div>
-                  <div className="skeleton-line desc short pulse"></div>
-                  <div className="skeleton-line meta pulse"></div>
-                </div>
-              </div>
-            ) : (
-              <>
-                <Link to="/ai" className="preview-img-link">
+            <>
+              <Link to="/ai" state={aiPreset} className="preview-img-link">
                   <img src={recommendation.image} alt={recommendation.title} className="preview-img" loading="lazy" decoding="async" />
                 </Link>
                 <div className="preview-info">
                   <h3 className="preview-title">
-                    <Link to="/ai" className="preview-title-link">
+                    <Link to="/ai" state={aiPreset} className="preview-title-link">
                       {recommendation.title}
                     </Link>
                   </h3>
@@ -257,7 +230,7 @@ export default function FridgeAiSection({
                     <span>⭐ {recommendation.difficulty}</span>
                     <span>👥 {recommendation.servings}</span>
                   </div>
-                  <Link to="/ai" className="preview-action-btn">
+                  <Link to="/ai" state={aiPreset} className="preview-action-btn">
                     상세 요리법 & AI 가이드 보기
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <line x1="5" y1="12" x2="19" y2="12"></line>
@@ -265,8 +238,7 @@ export default function FridgeAiSection({
                     </svg>
                   </Link>
                 </div>
-              </>
-            )}
+            </>
           </div>
         </div>
       </div>

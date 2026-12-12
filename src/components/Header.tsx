@@ -3,6 +3,7 @@ import { Link, NavLink, useNavigate } from "react-router";
 
 import { useAuth } from "../context/AuthContext";
 import { useCart } from "../context/CartContext";
+import { useNotification } from "../context/NotificationContext";
 import UserAvatar from "./UserAvatar";
 import AuthGuardModal from "./AuthGuardModal";
 import type { MenuItem } from "../types/navigation";
@@ -49,6 +50,7 @@ export default function Header(): React.ReactElement {
 
   const { user, profile, isLoggedIn, authLoading, logoutLoading, logout } = useAuth();
   const { totalCount } = useCart();
+  const { showNotification } = useNotification();
 
   const displayName: string =
     profile?.nickname ||
@@ -94,7 +96,7 @@ export default function Header(): React.ReactElement {
     const success = await logout();
 
     if (!success) {
-      alert("로그아웃에 실패했습니다.");
+      showNotification("로그아웃에 실패했습니다. 잠시 후 다시 시도해 주세요.", "error");
       return;
     }
 

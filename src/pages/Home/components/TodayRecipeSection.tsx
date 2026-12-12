@@ -10,6 +10,8 @@ interface TodayRecipeSectionProps {
   wishedIds: (number | string)[];
   onToggleWish: (id: number | string) => void;
   loading?: boolean;
+  /** 예시 카드면 상세 페이지가 없으므로 레시피 목록으로 연결 */
+  isSample?: boolean;
 }
 
 export default function TodayRecipeSection({
@@ -20,6 +22,7 @@ export default function TodayRecipeSection({
   wishedIds,
   onToggleWish,
   loading = false,
+  isSample = false,
 }: TodayRecipeSectionProps): React.ReactElement {
   return (
     <section className="recipe-section">
@@ -69,6 +72,7 @@ export default function TodayRecipeSection({
           ) : recipes.length > 0 ? (
             recipes.map((recipe) => {
               const isWished = wishedIds.includes(recipe.id);
+              const detailPath = isSample ? "/recipes" : `/recipes/${recipe.id}`;
               return (
                 <article key={recipe.id} className="recipe-card">
                   <div className="card-image-wrap">
@@ -92,13 +96,13 @@ export default function TodayRecipeSection({
                         <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
                       </svg>
                     </button>
-                    <Link to={`/recipes/${recipe.id}`} className="card-image-link">
+                    <Link to={detailPath} className="card-image-link">
                       <img src={recipe.image} alt={recipe.title} className="card-image" loading="lazy" decoding="async" />
                     </Link>
                   </div>
                   <div className="card-info">
                     <h3 className="card-title">
-                      <Link to={`/recipes/${recipe.id}`} className="card-title-link">
+                      <Link to={detailPath} className="card-title-link">
                         {recipe.title}
                       </Link>
                     </h3>

@@ -2,6 +2,7 @@ import React, { useState, type FormEvent } from "react";
 import { Link } from "react-router";
 import Layout from "../../components/Layout";
 import SEO from "../../components/SEO";
+import ConfirmModal from "../../components/ConfirmModal";
 import { useCart } from "../../context/CartContext";
 import { useNotification } from "../../context/NotificationContext";
 import {
@@ -9,7 +10,6 @@ import {
   Share2,
   Sparkles,
   Plus,
-  CheckCircle2,
   RotateCcw,
 } from "lucide-react";
 import styles from "./Cart.module.css";
@@ -27,7 +27,6 @@ export default function Cart() {
     cartItems,
     totalCount,
     completedCount,
-    pendingCount,
     addItem,
     toggleItemChecked,
     removeItem,
@@ -40,6 +39,7 @@ export default function Cart() {
 
   const [inputName, setInputName] = useState("");
   const [inputAmount, setInputAmount] = useState("");
+  const [isClearAllOpen, setIsClearAllOpen] = useState(false);
 
   const progressPercent =
     totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
@@ -59,7 +59,7 @@ export default function Cart() {
   };
 
   // 장보기 목록 클립보드 복사 공유
-  const handleShareCart = () => {
+  const handleShareCart = async () => {
     if (cartItems.length === 0) {
       showNotification("공유할 장보기 목록이 비어 있습니다.", "warning");
       return;
@@ -85,10 +85,15 @@ export default function Cart() {
       });
     }
 
-    shareText += `──────────────\n👉 깃깔나는 레시피: https://est-fe-13-3st-finalproject.vercel.app/cart`;
+    shareText += `──────────────\n👉 깃깔나는 레시피: ${window.location.origin}/cart`;
 
-    navigator.clipboard.writeText(shareText);
-    showNotification("장보기 목록이 클립보드에 복사되었습니다! 카카오톡에 붙여넣어 공유해보세요 📋", "success");
+    try {
+      await navigator.clipboard.writeText(shareText);
+      showNotification("장보기 목록이 클립보드에 복사되었습니다! 카카오톡에 붙여넣어 공유해보세요 📋", "success");
+    } catch (err) {
+      console.warn("Clipboard copy error:", err);
+      showNotification("클립보드에 복사하지 못했습니다. 브라우저의 클립보드 권한을 확인해 주세요.", "error");
+    }
   };
 
   // 카테고리별 그룹화
@@ -292,7 +297,7 @@ export default function Cart() {
               <button
                 type="button"
                 className={styles.secondaryBtn}
-                onClick={clearAll}
+                onClick={() => setIsClearAllOpen(true)}
                 title="장바구니 전체 삭제"
                 style={{ color: "#e53935" }}
               >
@@ -312,6 +317,19 @@ export default function Cart() {
           </footer>
         )}
       </div>
+
+      <ConfirmModal
+        open={isClearAllOpen}
+        title="장보기 목록 전체 비우기"
+        message={`담긴 재료 ${totalCount}개를 모두 삭제할까요? 삭제한 목록은 되돌릴 수 없습니다.`}
+        confirmText="전체 비우기"
+        danger
+        onConfirm={() => {
+          clearAll();
+          setIsClearAllOpen(false);
+        }}
+        onCancel={() => setIsClearAllOpen(false)}
+      />
     </Layout>
   );
 }

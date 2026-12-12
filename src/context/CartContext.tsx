@@ -2,19 +2,21 @@ import { createContext, useContext, useState, useEffect, useMemo, useCallback, t
 import { useNotification } from "./NotificationContext";
 import {
   addFridgeTags,
-  DEFAULT_FRIDGE_TAGS,
   mergeIntoCart,
   type CartCategory,
   type CartInput,
   type CartItem,
 } from "../features/cart/cartLogic";
+import {
+  CART_STORAGE_KEY,
+  FRIDGE_STORAGE_KEY,
+  loadFridgeTags,
+  readStoredCart,
+} from "../features/cart/localCartStore";
 
 // 기존 import 경로 호환
 export { classifyCategory, parseIngredientText } from "../features/cart/cartLogic";
 export type { CartCategory, CartItem } from "../features/cart/cartLogic";
-
-const STORAGE_KEY = "recipe_shopping_cart";
-const FRIDGE_TAGS_KEY = "recipe_fridge_tags";
 
 export interface AddItemInput {
   name: string;
@@ -42,19 +44,12 @@ const CartContext = createContext<CartContextValue | null>(null);
 export function CartProvider({ children }: { children: ReactNode }) {
   const { showNotification } = useNotification();
 
-  const [cartItems, setCartItems] = useState<CartItem[]>(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      return saved ? JSON.parse(saved) : [];
-    } catch {
-      return [];
-    }
-  });
+  const [cartItems, setCartItems] = useState<CartItem[]>(() => readStoredCart());
 
   // 로컬스토리지 자동 동기화
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(cartItems));
+      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cartItems));
     } catch (err) {
       console.warn("Cart localStorage save error:", err);
     }
@@ -122,15 +117,14 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
     try {
       // 기존 냉장고 태그 로드
-      const savedFridge = localStorage.getItem(FRIDGE_TAGS_KEY);
-      const existingTags: string[] = savedFridge ? JSON.parse(savedFridge) : [...DEFAULT_FRIDGE_TAGS];
+      const existingTags = loadFridgeTags();
 
       const { tags } = addFridgeTags(
         existingTags,
         checkedItems.map((item) => item.name),
       );
 
-      localStorage.setItem(FRIDGE_TAGS_KEY, JSON.stringify(tags));
+      localStorage.setItem(FRIDGE_STORAGE_KEY, JSON.stringify(tags));
 
       // 장바구니에서 완료된 항목 정리
       setCartItems((prev) => prev.filter((item) => !item.checked));
@@ -141,6 +135,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       );
     } catch (err) {
       console.warn("Move to fridge error:", err);
+      showNotification("냉장고로 옮기지 못했습니다. 잠시 후 다시 시도해 주세요.", "error");
     }
   }, [cartItems, showNotification]);
 

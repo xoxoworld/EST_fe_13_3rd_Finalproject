@@ -1,5 +1,6 @@
 import { useState, type FormEvent, type RefObject } from 'react';
 import { useNavigate, useLocation } from 'react-router';
+import { readPresetIngredients } from '../aiPreset';
 import { useAuth } from '../../../context/AuthContext';
 import { supabase } from '../../../lib/supabaseClient';
 import { RecipeJsonToMarkdown } from '../RecipeJsonToMarkdown';
@@ -68,7 +69,8 @@ export function useAiRecipe() {
   const [isSummaryModalOpen, setIsSummaryModalOpen] = useState(false);
 
   // Step 2: 태그 선택
-  const [ingredients, setIngredients] = useState<string[]>([]);
+  // 홈 'AI 냉장고 털기'에서 넘어오면 재료를 미리 채운다
+  const [ingredients, setIngredients] = useState<string[]>(() => readPresetIngredients(location.state));
   const [newIngredient, setNewIngredient] = useState('');
   const [isAddingIngredientTag, setIsAddingIngredientTag] = useState(false);
   const [excluded, setExcluded] = useState<string[]>([]);
