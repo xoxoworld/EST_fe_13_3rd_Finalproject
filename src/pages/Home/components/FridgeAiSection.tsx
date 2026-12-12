@@ -2,7 +2,7 @@ import React, { useState, useRef } from "react";
 import { Link } from "react-router";
 import { supabase } from "../../../lib/supabaseClient";
 import type { MatchRecipe } from "../../../types/home";
-import { addFridgeTags } from "../../../features/cart/cartLogic";
+import { mergeRecognized } from "../utils/visionResult";
 import type { AiRecipePreset } from "../../CreateAIRecipe/aiPreset";
 
 interface FridgeAiSectionProps {
@@ -83,25 +83,22 @@ export default function FridgeAiSection({
         },
       });
 
-      const recognized: unknown = data?.ingredients;
-      if (error || !Array.isArray(recognized) || recognized.length === 0) {
-        onNotify("사진에서 재료를 인식하지 못했습니다. 재료를 직접 추가하거나 다른 사진으로 다시 시도해 주세요.", "warning");
+      const result = mergeRecognized(tags, data, error);
+      if (!result.ok) {
+        console.warn("Vision AI 인식 실패:", error ?? data);
+        onNotify("사진에서 재료를 인식하지 못했어요. 재료를 직접 추가해 주세요.", "error");
         return;
       }
 
-      const names = recognized.filter((item): item is string => typeof item === "string");
-      const { tags: updated } = addFridgeTags(tags, names);
-      const added = updated.slice(tags.length);
-
-      if (added.length > 0) {
-        onSetTags(updated);
-        onNotify(`[AI 인식 완료] ${added.map((i) => `'${i}'`).join(", ")} 재료가 추가되었습니다! ✨`, "success");
+      onSetTags(result.tags);
+      if (result.added.length > 0) {
+        onNotify(`[AI 인식 완료] ${result.added.map((i) => `'${i}'`).join(", ")} 재료가 추가되었습니다! ✨`, "success");
       } else {
         onNotify("인식된 재료가 이미 목록에 모두 등록되어 있습니다.", "info");
       }
     } catch (err) {
       console.warn("Vision AI 분석 오류:", err);
-      onNotify("사진 분석 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.", "error");
+      onNotify("사진 분석 중 문제가 생겼어요. 잠시 후 다시 시도하거나 재료를 직접 추가해 주세요.", "error");
     } finally {
       setIsVisionAnalyzing(false);
       if (fileInputRef.current) {
