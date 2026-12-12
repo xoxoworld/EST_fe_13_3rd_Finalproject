@@ -13,9 +13,6 @@
     "noEmit": true,
     "jsx": "react-jsx",
 
-    /* 점진적 TypeScript 도입을 위한 JS 허용 설정 */
-    "allowJs": true,
-    "checkJs": false,
 
     /* 엄격한 타입 검사 */
     "strict": true,

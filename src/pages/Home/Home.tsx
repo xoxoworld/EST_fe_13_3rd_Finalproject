@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Layout } from "../../components";
 import SEO from "../../components/SEO";
+import { useNavigate } from "react-router";
 import { useNotification } from "../../context/NotificationContext";
 import { supabase } from "../../lib/supabaseClient";
 import type {
@@ -18,6 +19,10 @@ import FridgeAiSection from "./components/FridgeAiSection";
 import WeeklyMealPlanSection from "./components/WeeklyMealPlanSection";
 import ReviewSliderSection from "./components/ReviewSliderSection";
 import CtaBannerSection from "./components/CtaBannerSection";
+
+import { FRIDGE_STORAGE_KEY, loadFridgeTags } from "../../features/cart/localCartStore";
+import { pickHomeRecipes } from "./homeUtils";
+import type { AiRecipePreset } from "../CreateAIRecipe/aiPreset";
 
 import "./Home.css";
 
@@ -159,40 +164,15 @@ function formatRelativeTime(dateString: string): string {
   });
 }
 
-const matchRecipes: MatchRecipe[] = [
-  {
-    title: "두부 닭가슴살 김치 볶음밥",
-    desc: "보유하신 재료로 만들 수 있는 매콤 담백하고 단백질 가득한 한 그릇 메뉴에요.",
-    image: "https://images.unsplash.com/photo-1553163147-622ab57be1c7?q=80&w=800&auto=format&fit=crop",
-    time: "20분",
-    difficulty: "쉬움",
-    servings: "2인분",
-  },
-  {
-    title: "백종원풍 파송송 계란국",
-    desc: "계란 and 대파만으로 5분 만에 깊은 감칠맛을 내는 맑고 따뜻한 국 요리입니다.",
-    image: "https://images.unsplash.com/photo-1547592180-85f173990554?q=80&w=800&auto=format&fit=crop",
-    time: "10분",
-    difficulty: "매우 쉬움",
-    servings: "1인분",
-  },
-  {
-    title: "두부 김치 조림",
-    desc: "두부와 숙성된 김치에 대파, 양파를 팍팍 넣고 자글자글 끓여낸 밥도둑 반찬입니다.",
-    image: "https://images.unsplash.com/photo-1608897013039-887f21d8c804?q=80&w=800&auto=format&fit=crop",
-    time: "25분",
-    difficulty: "보통",
-    servings: "2인분",
-  },
-  {
-    title: "양파 가득 닭가슴살 볶음",
-    desc: "양파와 닭가슴살을 굴소스와 마늘로 볶아 든든한 다이어트 도시락으로 추천합니다.",
-    image: "https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?q=80&w=800&auto=format&fit=crop",
-    time: "15분",
-    difficulty: "쉬움",
-    servings: "1인분",
-  },
-];
+// AI 냉장고 털기 미리보기 카드 (예시)
+const sampleRecommendation: MatchRecipe = {
+  title: "두부 닭가슴살 김치 볶음밥",
+  desc: "보유하신 재료로 만들 수 있는 매콤 담백하고 단백질 가득한 한 그릇 메뉴에요.",
+  image: "https://images.unsplash.com/photo-1553163147-622ab57be1c7?q=80&w=800&auto=format&fit=crop",
+  time: "20분",
+  difficulty: "쉬움",
+  servings: "2인분",
+};
 
 const backupMeals: BackupMeal[] = [
   { title: "포치드 에그 브런치", image: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?q=80&w=400&auto=format&fit=crop" },
@@ -258,6 +238,7 @@ const reviewsData: HomeReview[] = [
 ];
 
 export default function Home(): React.ReactElement {
+  const navigate = useNavigate();
   const { showNotification } = useNotification();
 
   // 오늘 뭐 먹지? 레시피 섹션 상태
@@ -271,32 +252,16 @@ export default function Home(): React.ReactElement {
   const [likedReviews, setLikedReviews] = useState<(number | string)[]>([]);
 
   // AI 냉장고 털기 섹션 상태
-  const [tags, setTags] = useState<string[]>(() => {
-    try {
-      const saved = localStorage.getItem("recipe_fridge_tags");
-      return saved ? JSON.parse(saved) : ["계란", "양파", "대파", "김치", "두부", "닭가슴살"];
-    } catch {
-      return ["계란", "양파", "대파", "김치", "두부", "닭가슴살"];
-    }
-  });
+  const [tags, setTags] = useState<string[]>(() => loadFridgeTags());
 
   useEffect(() => {
     try {
-      localStorage.setItem("recipe_fridge_tags", JSON.stringify(tags));
+      localStorage.setItem(FRIDGE_STORAGE_KEY, JSON.stringify(tags));
     } catch (err) {
       console.warn("Save fridge tags error:", err);
     }
   }, [tags]);
 
-  const [isLoading, setIsLoading] = useState<boolean>(false);
-  const [recommendation, setRecommendation] = useState<MatchRecipe>({
-    title: "두부 닭가슴살 김치 볶음밥",
-    desc: "보유하신 재료로 만들 수 있는 매콤 담백하고 단백질 가득한 한 그릇 메뉴에요.",
-    image: "https://images.unsplash.com/photo-1553163147-622ab57be1c7?q=80&w=800&auto=format&fit=crop",
-    time: "20분",
-    difficulty: "쉬움",
-    servings: "2인분",
-  });
 
   // 이번 주 식단 미리보기 섹션 상태
   const [isGeneratingPlan, setIsGeneratingPlan] = useState<boolean>(false);
@@ -385,15 +350,12 @@ export default function Home(): React.ReactElement {
     fetchCommunityReviews();
   }, []);
 
-  // 하이브리드 Fallback 필터링
-  const activeRecipes: HomeRecipe[] = dbRecipes.length > 0 ? dbRecipes : recipeData;
-  let filteredRecipes: HomeRecipe[] = activeRecipes.filter(
-    (recipe) => selectedCategory === "전체" || recipe.category === selectedCategory,
+  // DB 레시피가 없을 때만 예시 카드 사용 (예시 카드는 상세 페이지 대신 목록으로 연결)
+  const { recipes: filteredRecipes, isSample: isSampleRecipes } = pickHomeRecipes(
+    dbRecipes,
+    recipeData,
+    selectedCategory,
   );
-
-  if (dbRecipes.length > 0 && filteredRecipes.length === 0 && selectedCategory !== "전체") {
-    filteredRecipes = recipeData.filter((recipe) => recipe.category === selectedCategory);
-  }
 
   const activeReviews: HomeReview[] = communityReviews.length > 0 ? communityReviews : reviewsData;
 
@@ -421,20 +383,14 @@ export default function Home(): React.ReactElement {
     showNotification(`"${tagToRemove}" 재료를 삭제했습니다.`, "info");
   };
 
-  // AI 레시피 추천 시뮬레이션
+  // AI 레시피 추천: 냉장고 재료를 들고 AI 레시피 페이지로 이동 (재료 칸 미리 채움)
   const handleRecommend = (): void => {
     if (tags.length === 0) {
       showNotification("최소 한 개 이상의 재료를 입력해 주세요!", "warning");
       return;
     }
-    setIsLoading(true);
-    setTimeout(() => {
-      setIsLoading(false);
-      const filtered = matchRecipes.filter((r) => r.title !== recommendation.title);
-      const chosen = filtered[Math.floor(Math.random() * filtered.length)] || matchRecipes[0];
-      setRecommendation(chosen);
-      showNotification("새로운 AI 추천 레시피가 생성되었습니다. ✨", "success");
-    }, 1200);
+    const preset: AiRecipePreset = { ingredients: tags };
+    navigate("/ai", { state: preset });
   };
 
   // 식단 개별 교체 제어
@@ -499,6 +455,7 @@ export default function Home(): React.ReactElement {
         selectedCategory={selectedCategory}
         onSelectCategory={setSelectedCategory}
         recipes={filteredRecipes}
+        isSample={isSampleRecipes}
         wishedIds={wishedIds}
         onToggleWish={toggleWish}
         loading={recipesLoading}
@@ -513,9 +470,8 @@ export default function Home(): React.ReactElement {
         onAddTag={handleAddTag}
         onRemoveTag={handleRemoveTag}
         onSetTags={setTags}
-        recommendation={recommendation}
+        recommendation={sampleRecommendation}
         onRecommend={handleRecommend}
-        isLoading={isLoading}
         onNotify={showNotification}
       />
 

@@ -2,12 +2,12 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router";
 
-import { AuthProvider } from "./context/AuthContext.jsx";
-import { NotificationProvider } from "./context/NotificationContext.jsx";
-import { CartProvider } from "./context/CartContext.jsx";
+import { AuthProvider } from "./context/AuthContext";
+import { NotificationProvider } from "./context/NotificationContext";
+import { CartProvider } from "./context/CartContext";
 
 import "./index.css";
-import App from "./App.jsx";
+import App from "./App";
 
 const rootElement = document.getElementById("root");
 

@@ -12,8 +12,8 @@
 | 기능 | 어떻게 만들었나 | 코드 |
 | --- | --- | --- |
 | **사진으로 냉장고 재료 넣기** | 사진을 Base64로 바꿔 Supabase Edge Function(`recognize-ingredients`)에 보내고, 함수 안에서 `gpt-4o-mini` Vision을 호출합니다. OpenAI 키는 서버에만 있습니다. 인식 결과는 기존 재료 태그와 중복 없이 합칩니다. | [FridgeAiSection.tsx](src/pages/Home/components/FridgeAiSection.tsx) · [visionResult.ts](src/pages/Home/utils/visionResult.ts) |
-| **스마트 장보기 `/cart`** | 레시피 상세 · AI 결과 · 주간 식단에서 담은 재료를 한곳에 모읍니다. "양파 1개"를 이름과 수량으로 나누고, 같은 재료는 합치고, 마트 5개 코너로 자동 분류합니다. 새로고침해도 남도록 localStorage에 저장합니다. | [CartContext.jsx](src/context/CartContext.jsx) · [Cart.jsx](src/pages/Cart/Cart.jsx) |
-| **장보기 → 냉장고 연결** | 구매 체크한 재료를 'AI 냉장고 털기' 재료 태그로 옮겨(`moveToFridge`), 산 재료로 바로 다음 요리를 추천받는 흐름을 만들었습니다. | [CartContext.jsx](src/context/CartContext.jsx) |
+| **스마트 장보기 `/cart`** | 레시피 상세 · AI 결과 · 주간 식단에서 담은 재료를 한곳에 모읍니다. "양파 1개"를 이름과 수량으로 나누고, 같은 재료는 합치고, 마트 5개 코너로 자동 분류합니다. 새로고침해도 남도록 localStorage에 저장합니다. | [CartContext.tsx](src/context/CartContext.tsx) · [cartLogic.ts](src/features/cart/cartLogic.ts) · [Cart.tsx](src/pages/Cart/Cart.tsx) |
+| **장보기 → 냉장고 연결** | 구매 체크한 재료를 'AI 냉장고 털기' 재료 태그로 옮겨(`moveToFridge`), 산 재료로 바로 다음 요리를 추천받는 흐름을 만들었습니다. | [CartContext.tsx](src/context/CartContext.tsx) · [cartLogic.ts](src/features/cart/cartLogic.ts) |
 | **주간 식단 → 장보기** | 7일 식단을 미리 보고, 요일별로 교체하고, 일주일 치 재료를 장바구니에 한 번에 담습니다. | [WeeklyMealPlanSection.tsx](src/pages/Home/components/WeeklyMealPlanSection.tsx) |
 | **메인 홈 구조 개선** | 약 1,150줄이던 홈 컴포넌트를 7개 섹션 컴포넌트로 나누고, 홈은 데이터 조회와 조합만 맡도록 정리했습니다(현재 542줄). DB 조회가 실패해도 빈 화면 대신 예시 데이터로 렌더링합니다. | [pages/Home/](src/pages/Home) |
 
